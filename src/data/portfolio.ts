@@ -61,7 +61,7 @@ export const PROFILE = {
   university: 'UiTM Melaka Kampus Jasin',
   program: 'B.Sc. (Hons.) Netcentric Computing (CDCS251)',
   cgpa: '3.40',
-  honors: "Dean's List Award (Sem 5)",
+  honors: "Dean's List Award (Sem 5 & 6)",
   location: 'Kuala Terengganu, Malaysia',
   availability: 'Open to Software Engineering & Backend Internships / Roles',
   email: 'danialdanny1413@gmail.com',
@@ -304,9 +304,9 @@ export const TIMELINE: TimelineItem[] = [
     title: 'B.Sc. (Hons.) Netcentric Computing (CDCS251)',
     org: 'Universiti Teknologi MARA (UiTM) Melaka, Kampus Jasin',
     type: 'Education',
-    metric: 'CGPA 3.40 · Dean’s List (Sem 5)',
+    metric: 'CGPA 3.40 · Dean’s List (Sem 5 & 6)',
     description:
-      'Completed Semester 6 with a 3.40 final CGPA and Semester 5 Dean’s List honors. Focused on distributed systems, full-stack web engineering, mobile apps, and digital forensics.',
+      'Completed Semester 6 with a 3.40 final CGPA and back-to-back Dean’s List honors in Semesters 5 and 6. Focused on distributed systems, full-stack web engineering, mobile apps, and digital forensics.',
     tags: ['CGPA 3.40', "Dean's List", 'Netcentric Computing', 'Distributed Systems'],
   },
   {

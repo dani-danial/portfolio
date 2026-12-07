@@ -66,7 +66,7 @@ export function AboutApp({ onOpenApp }: AboutAppProps) {
           I&apos;m <strong className="text-white">{PROFILE.shortName}</strong>, a{' '}
           <span className="text-emerald-300">B.Sc. (Hons.) Netcentric Computing (CDCS251)</span>{' '}
           student at {PROFILE.university} with a <strong className="text-white">3.40 final CGPA</strong>{' '}
-          and <strong className="text-amber-200">Semester 5 Dean&apos;s List</strong> award. I enjoy
+          and <strong className="text-amber-200">Semester 5 &amp; 6 Dean&apos;s List</strong> honors. I enjoy
           &ldquo;under the hood&rdquo; engineering — optimizing server-side logic, designing APIs,
           building Flutter/Kotlin mobile apps, and scripting Python digital forensics tools. Outside
           code, I completed a 3-year <strong className="text-white">ROTU / PALAPES</strong> military
