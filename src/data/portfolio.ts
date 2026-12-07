@@ -51,7 +51,7 @@ export const PROFILE = {
   linkedinHandle: 'in/muhammad-danial-danny-mazlan',
   avatarUrl: 'https://avatars.githubusercontent.com/u/173137692?v=4',
   githubUrl: 'https://github.com/dani-danial',
-  resumeUrl: '/Muhammad-Danial-Danny-Resume.pdf',
+  resumeUrl: '/resume.pdf',
   liveBouquetUrl: 'https://dani-danial.github.io/ascii-bouquet/demo/',
   osVersion: 'DanialOS v2.6',
   biosVersion: 'DANIAL-BIOS v2.6 (CDCS251)',

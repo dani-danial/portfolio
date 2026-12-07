@@ -74,22 +74,14 @@ export function AboutApp({ onOpenApp }: AboutAppProps) {
         </p>
 
         {/* Quick Stats */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
           <div className="rounded-lg border border-white/8 bg-slate-950/60 p-2.5 text-center">
             <div className="font-mono text-lg font-bold text-emerald-300">{PROFILE.cgpa}</div>
-            <div className="text-[10px] text-slate-400">Final CGPA</div>
+            <div className="text-[10px] text-slate-400">Final CGPA · UiTM Sem 6</div>
           </div>
           <div className="rounded-lg border border-white/8 bg-slate-950/60 p-2.5 text-center">
             <div className="font-mono text-lg font-bold text-white">{gh.repoCount}</div>
-            <div className="text-[10px] text-slate-400">Public Repos</div>
-          </div>
-          <div className="rounded-lg border border-white/8 bg-slate-950/60 p-2.5 text-center">
-            <div className="font-mono text-lg font-bold text-amber-300">ROTU</div>
-            <div className="text-[10px] text-slate-400">3-Yr Leadership</div>
-          </div>
-          <div className="rounded-lg border border-white/8 bg-slate-950/60 p-2.5 text-center">
-            <div className="font-mono text-lg font-bold text-cyan-300">GCP</div>
-            <div className="text-[10px] text-slate-400">Vertex AI & Gemini</div>
+            <div className="text-[10px] text-slate-400">Public GitHub Repos</div>
           </div>
         </div>
       </div>

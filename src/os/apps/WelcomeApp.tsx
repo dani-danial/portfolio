@@ -103,11 +103,11 @@ export function WelcomeApp({ onOpenApp, onOpenSpotlight }: WelcomeAppProps) {
       </div>
 
       {/* Live Metrics Strip */}
-      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
         <div className="rounded-xl border border-white/8 bg-white/[0.025] p-3">
           <div className="font-mono text-[10px] text-slate-400">FINAL CGPA</div>
           <div className="mt-0.5 font-mono text-lg font-bold text-emerald-300">3.40</div>
-          <div className="text-[10px] text-slate-400">UiTM Sem 6</div>
+          <div className="text-[10px] text-slate-400">UiTM Sem 6 · Dean&apos;s List</div>
         </div>
         <div className="rounded-xl border border-white/8 bg-white/[0.025] p-3">
           <div className="font-mono text-[10px] text-slate-400">GITHUB REPOS</div>
@@ -115,16 +115,6 @@ export function WelcomeApp({ onOpenApp, onOpenSpotlight }: WelcomeAppProps) {
           <div className="text-[10px] text-emerald-300/80">
             {gh.loaded ? `Synced · ${formatRelativeDate(gh.latestPush)}` : 'Public Projects'}
           </div>
-        </div>
-        <div className="rounded-xl border border-white/8 bg-white/[0.025] p-3">
-          <div className="font-mono text-[10px] text-slate-400">LEADERSHIP</div>
-          <div className="mt-0.5 font-mono text-lg font-bold text-amber-300">ROTU</div>
-          <div className="text-[10px] text-slate-400">3-Yr PALAPES</div>
-        </div>
-        <div className="rounded-xl border border-white/8 bg-white/[0.025] p-3">
-          <div className="font-mono text-[10px] text-slate-400">CLOUD AI</div>
-          <div className="mt-0.5 font-mono text-lg font-bold text-cyan-300">GCP</div>
-          <div className="text-[10px] text-slate-400">Vertex AI & Gemini</div>
         </div>
       </div>
 
