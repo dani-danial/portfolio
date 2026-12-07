@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PROFILE, PROJECTS, SKILL_GROUPS } from '../../data/portfolio';
+import { formatMalaysiaFull } from '../../lib/time';
 
 interface TerminalLine {
   id: number;
@@ -169,7 +170,7 @@ export function TerminalApp({ onOpenApp, onKeySound }: TerminalAppProps) {
         text: 'DanialOS 2.6.0-cdcs251 ThreeJS-CSS3D x86_64 Netcentric/CloudflarePages',
       });
     } else if (cmd === 'date') {
-      out.push({ kind: 'out', text: new Date().toString() });
+      out.push({ kind: 'out', text: formatMalaysiaFull(new Date()) });
     } else {
       out.push({
         kind: 'error',

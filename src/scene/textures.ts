@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { formatMalaysiaClockShort, formatMalaysiaDateShort } from '../lib/time';
 
 function createCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
@@ -211,51 +212,68 @@ export function createPosterTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-export function createPhoneScreenTexture(): THREE.CanvasTexture {
+export function createPhoneScreenTexture(): {
+  texture: THREE.CanvasTexture;
+  updateClock: () => void;
+} {
   const [canvas, ctx] = createCanvas(256, 512);
-  const grad = ctx.createLinearGradient(0, 0, 256, 512);
-  grad.addColorStop(0, '#071720');
-  grad.addColorStop(0.55, '#0b1220');
-  grad.addColorStop(1, '#1c120b');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 512);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
 
-  // Subtle emerald glow orb
-  const orb = ctx.createRadialGradient(128, 175, 10, 128, 175, 110);
-  orb.addColorStop(0, 'rgba(52, 211, 153, 0.35)');
-  orb.addColorStop(1, 'rgba(52, 211, 153, 0)');
-  ctx.fillStyle = orb;
-  ctx.fillRect(0, 0, 256, 512);
+  const draw = () => {
+    const now = new Date();
+    const clockText = formatMalaysiaClockShort(now);
+    const dateText = formatMalaysiaDateShort(now).toUpperCase();
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = '700 46px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText('02:51', 128, 138);
+    const grad = ctx.createLinearGradient(0, 0, 256, 512);
+    grad.addColorStop(0, '#071720');
+    grad.addColorStop(0.55, '#0b1220');
+    grad.addColorStop(1, '#1c120b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 512);
 
-  ctx.fillStyle = '#34d399';
-  ctx.font = '500 16px monospace';
-  ctx.fillText('DANIAL.OS MOBILE', 128, 174);
+    // Subtle emerald glow orb
+    const orb = ctx.createRadialGradient(128, 175, 10, 128, 175, 110);
+    orb.addColorStop(0, 'rgba(52, 211, 153, 0.35)');
+    orb.addColorStop(1, 'rgba(52, 211, 153, 0)');
+    ctx.fillStyle = orb;
+    ctx.fillRect(0, 0, 256, 512);
 
-  // Notification card
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-  ctx.beginPath();
-  ctx.roundRect(22, 240, 212, 86, 16);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 46px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(clockText, 128, 132);
 
-  ctx.fillStyle = '#e2e8f0';
-  ctx.font = '600 15px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('GitHub · dani-danial', 38, 272);
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '400 13px sans-serif';
-  ctx.fillText('7 public repos online', 38, 298);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '500 14px monospace';
+    ctx.fillText(`${dateText} · MYT`, 128, 162);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+    ctx.fillStyle = '#34d399';
+    ctx.font = '500 15px monospace';
+    ctx.fillText('DANIAL.OS MOBILE', 128, 192);
+
+    // Notification card
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.beginPath();
+    ctx.roundRect(22, 240, 212, 86, 16);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 15px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('GitHub · dani-danial', 38, 272);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '400 13px sans-serif';
+    ctx.fillText('7 public repos online', 38, 298);
+
+    texture.needsUpdate = true;
+  };
+
+  draw();
+  return { texture, updateClock: draw };
 }
 
 export function createMonitorBadgeTexture(): THREE.CanvasTexture {

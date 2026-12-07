@@ -12,6 +12,7 @@ import {
 import { PROFILE } from '../data/portfolio';
 import { workstationAudio, type SoundEffect } from '../lib/audio';
 import { postToHost, type HostToOsMessage } from '../lib/bridge';
+import { formatMalaysiaTime } from '../lib/time';
 import { APPS, getApp, type AppId } from './appRegistry';
 import { AboutApp } from './apps/AboutApp';
 import { BouquetApp } from './apps/BouquetApp';
@@ -51,19 +52,15 @@ function createInitialWindows(): Record<AppId, WindowState> {
 }
 
 function useClock(): string {
-  const [time, setTime] = useState(() => formatTime(new Date()));
+  const [time, setTime] = useState(() => `${formatMalaysiaTime(new Date())} MYT`);
   useEffect(() => {
-    const timer = window.setInterval(() => setTime(formatTime(new Date())), 15000);
+    const timer = window.setInterval(
+      () => setTime(`${formatMalaysiaTime(new Date())} MYT`),
+      1000
+    );
     return () => window.clearInterval(timer);
   }, []);
   return time;
-}
-
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }
 
 export function DanialOS() {

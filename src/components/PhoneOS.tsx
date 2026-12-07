@@ -8,6 +8,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import { PROFILE, PROJECTS } from '../data/portfolio';
+import { formatMalaysiaClockShort } from '../lib/time';
 import { APPS, getApp, type AppId } from '../os/appRegistry';
 import { AboutApp } from '../os/apps/AboutApp';
 import { BouquetApp } from '../os/apps/BouquetApp';
@@ -22,14 +23,12 @@ interface PhoneOSProps {
 
 export function PhoneOS({ onForce3D }: PhoneOSProps) {
   const [openAppId, setOpenAppId] = useState<AppId | null>(null);
-  const [time, setTime] = useState(() =>
-    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  );
+  const [time, setTime] = useState(() => `${formatMalaysiaClockShort(new Date())} MYT`);
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    }, 15000);
+      setTime(`${formatMalaysiaClockShort(new Date())} MYT`);
+    }, 1000);
     return () => window.clearInterval(id);
   }, []);
 

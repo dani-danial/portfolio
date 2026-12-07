@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 import type { CameraPreset } from '../lib/bridge';
+import { computeQuadMatrix3d } from '../lib/homography';
 import {
   createFeltTexture,
   createKeyboardTexture,
@@ -25,7 +25,6 @@ const SCREEN_PX_W = 1280;
 const SCREEN_PX_H = 800;
 const SCREEN_W = 5.44;
 const SCREEN_H = 3.4;
-const CSS_SCALE = SCREEN_W / SCREEN_PX_W;
 const MONITOR_POS = new THREE.Vector3(0, 2.55, -1.12);
 const MONITOR_ROT_X = -0.045;
 
@@ -34,20 +33,20 @@ const PRESET_VIEWS: Record<
   { pos: THREE.Vector3; target: THREE.Vector3 }
 > = {
   boot: {
-    pos: new THREE.Vector3(3.1, 3.65, 8.2),
+    pos: new THREE.Vector3(3.2, 3.65, 8.6),
     target: new THREE.Vector3(0, 2.15, -0.9),
   },
   desk: {
-    pos: new THREE.Vector3(0.18, 2.78, 5.75),
-    target: new THREE.Vector3(0, 2.26, -1.1),
+    pos: new THREE.Vector3(0.22, 2.82, 6.75),
+    target: new THREE.Vector3(0, 2.14, -0.95),
   },
   monitor: {
-    pos: new THREE.Vector3(0, 2.6, 3.65),
-    target: new THREE.Vector3(0, 2.52, -1.12),
+    pos: new THREE.Vector3(0, 2.55, 4.35),
+    target: new THREE.Vector3(0, 2.46, -1.12),
   },
   closeup: {
-    pos: new THREE.Vector3(0, 2.56, 2.9),
-    target: new THREE.Vector3(0, 2.54, -1.12),
+    pos: new THREE.Vector3(0, 2.54, 3.35),
+    target: new THREE.Vector3(0, 2.52, -1.12),
   },
 };
 
@@ -96,17 +95,15 @@ export function DeskWorkspace({
     const container = containerRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
+    let viewW = container.clientWidth || window.innerWidth;
+    let viewH = container.clientHeight || window.innerHeight;
 
-    // 1. Core WebGL & CSS3D Scene setup
+    // 1. Core WebGL Scene setup
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#070a10');
     scene.fog = new THREE.FogExp2('#070a10', 0.036);
 
-    const cssScene = new THREE.Scene();
-
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 60);
+    const camera = new THREE.PerspectiveCamera(42, viewW / viewH, 0.1, 60);
     camera.position.copy(PRESET_VIEWS.boot.pos);
     const currentLookAt = PRESET_VIEWS.boot.target.clone();
     camera.lookAt(currentLookAt);
@@ -116,7 +113,7 @@ export function DeskWorkspace({
       powerPreference: 'high-performance',
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(width, height);
+    renderer.setSize(viewW, viewH);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -126,22 +123,27 @@ export function DeskWorkspace({
     renderer.domElement.style.zIndex = '1';
     container.appendChild(renderer.domElement);
 
-    const cssRenderer = new CSS3DRenderer();
-    cssRenderer.setSize(width, height);
-    cssRenderer.domElement.style.position = 'absolute';
-    cssRenderer.domElement.style.inset = '0';
-    cssRenderer.domElement.style.zIndex = '2';
-    cssRenderer.domElement.style.pointerEvents = 'none';
-    container.appendChild(cssRenderer.domElement);
+    // 2. Embedded DanialOS iframe mapped via exact 4-corner 3D->2D homography matrix3d
+    const overlayLayer = document.createElement('div');
+    overlayLayer.style.position = 'absolute';
+    overlayLayer.style.inset = '0';
+    overlayLayer.style.zIndex = '2';
+    overlayLayer.style.overflow = 'hidden';
+    overlayLayer.style.pointerEvents = 'none';
+    container.appendChild(overlayLayer);
 
-    // 2. Embedded DanialOS iframe via CSS3DObject
     const screenHolder = document.createElement('div');
+    screenHolder.style.position = 'absolute';
+    screenHolder.style.top = '0';
+    screenHolder.style.left = '0';
     screenHolder.style.width = `${SCREEN_PX_W}px`;
     screenHolder.style.height = `${SCREEN_PX_H}px`;
+    screenHolder.style.transformOrigin = '0 0';
+    screenHolder.style.willChange = 'transform';
     screenHolder.style.background = '#070a0f';
-    screenHolder.style.borderRadius = '10px';
+    screenHolder.style.borderRadius = '8px';
     screenHolder.style.overflow = 'hidden';
-    screenHolder.style.boxShadow = '0 0 42px rgba(16, 185, 129, 0.16)';
+    screenHolder.style.boxShadow = '0 0 36px rgba(16, 185, 129, 0.18)';
     screenHolder.style.pointerEvents = 'auto';
 
     const iframe = document.createElement('iframe');
@@ -154,22 +156,19 @@ export function DeskWorkspace({
     iframe.style.background = '#070a0f';
     iframe.setAttribute('allow', 'clipboard-write');
     screenHolder.appendChild(iframe);
+    overlayLayer.appendChild(screenHolder);
     iframeRef.current = iframe;
-
-    const cssObject = new CSS3DObject(screenHolder);
-    cssObject.position.copy(MONITOR_POS);
-    cssObject.position.z += 0.025;
-    cssObject.rotation.x = MONITOR_ROT_X;
-    cssObject.scale.setScalar(CSS_SCALE);
-    cssScene.add(cssObject);
 
     // 3. Textures & Shared Materials
     const woodTex = createWoodTexture();
     const feltTex = createFeltTexture();
     const kbTex = createKeyboardTexture();
     const posterTex = createPosterTexture();
-    const phoneTex = createPhoneScreenTexture();
+    const phoneScreenData = createPhoneScreenTexture();
+    const phoneTex = phoneScreenData.texture;
     const badgeTex = createMonitorBadgeTexture();
+
+    const phoneClockInterval = window.setInterval(phoneScreenData.updateClock, 10000);
 
     const darkChassisMat = new THREE.MeshStandardMaterial({
       color: '#181e29',
@@ -754,14 +753,54 @@ export function DeskWorkspace({
     renderer.domElement.addEventListener('wheel', onWheel, { passive: true });
 
     const onResize = () => {
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      viewW = container.clientWidth || window.innerWidth;
+      viewH = container.clientHeight || window.innerHeight;
+      camera.aspect = viewW / viewH;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      cssRenderer.setSize(w, h);
+      renderer.setSize(viewW, viewH);
     };
     window.addEventListener('resize', onResize);
+
+    // Precompute monitor inner screen corners in monitorGroup local space
+    const screenPlaneZ = 0.09;
+    const localTL = new THREE.Vector3(-SCREEN_W / 2, SCREEN_H / 2, screenPlaneZ);
+    const localTR = new THREE.Vector3(SCREEN_W / 2, SCREEN_H / 2, screenPlaneZ);
+    const localBL = new THREE.Vector3(-SCREEN_W / 2, -SCREEN_H / 2, screenPlaneZ);
+    const localBR = new THREE.Vector3(SCREEN_W / 2, -SCREEN_H / 2, screenPlaneZ);
+    const projTL = new THREE.Vector3();
+    const projTR = new THREE.Vector3();
+    const projBL = new THREE.Vector3();
+    const projBR = new THREE.Vector3();
+
+    const syncScreenOverlay = () => {
+      monitorGroup.updateMatrixWorld(true);
+      camera.updateMatrixWorld(true);
+
+      projTL.copy(localTL).applyMatrix4(monitorGroup.matrixWorld).project(camera);
+      projTR.copy(localTR).applyMatrix4(monitorGroup.matrixWorld).project(camera);
+      projBL.copy(localBL).applyMatrix4(monitorGroup.matrixWorld).project(camera);
+      projBR.copy(localBR).applyMatrix4(monitorGroup.matrixWorld).project(camera);
+
+      // Hide overlay if any corner is behind the camera plane
+      if (projTL.z > 1 || projTR.z > 1 || projBL.z > 1 || projBR.z > 1) {
+        screenHolder.style.visibility = 'hidden';
+        return;
+      }
+
+      const matrix = computeQuadMatrix3d(
+        SCREEN_PX_W,
+        SCREEN_PX_H,
+        { x: (projTL.x * 0.5 + 0.5) * viewW, y: (-projTL.y * 0.5 + 0.5) * viewH },
+        { x: (projTR.x * 0.5 + 0.5) * viewW, y: (-projTR.y * 0.5 + 0.5) * viewH },
+        { x: (projBL.x * 0.5 + 0.5) * viewW, y: (-projBL.y * 0.5 + 0.5) * viewH },
+        { x: (projBR.x * 0.5 + 0.5) * viewW, y: (-projBR.y * 0.5 + 0.5) * viewH }
+      );
+
+      if (matrix) {
+        screenHolder.style.visibility = 'visible';
+        screenHolder.style.transform = matrix;
+      }
+    };
 
     // Notify host that the 3D desk is mounted & ready
     onSceneReady();
@@ -845,12 +884,13 @@ export function DeskWorkspace({
       camera.lookAt(currentLookAt);
 
       renderer.render(scene, camera);
-      cssRenderer.render(cssScene, camera);
+      syncScreenOverlay();
     };
     animate();
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.clearInterval(phoneClockInterval);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -868,8 +908,8 @@ export function DeskWorkspace({
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
-      if (cssRenderer.domElement.parentNode === container) {
-        container.removeChild(cssRenderer.domElement);
+      if (overlayLayer.parentNode === container) {
+        container.removeChild(overlayLayer);
       }
     };
   }, [osSrc, iframeRef, onSceneReady]);
