@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Award,
+  Briefcase,
   Download,
   FolderGit2,
   Github,
@@ -10,7 +11,7 @@ import {
   Sparkles,
   Terminal,
 } from 'lucide-react';
-import { PROFILE, PROJECTS } from '../../data/portfolio';
+import { PROFILE, PROJECTS, WORK_EXPERIENCE } from '../../data/portfolio';
 import { formatRelativeDate, useLiveGitHubStats } from '../../lib/github';
 
 interface WelcomeAppProps {
@@ -117,6 +118,38 @@ export function WelcomeApp({ onOpenApp, onOpenSpotlight }: WelcomeAppProps) {
           </div>
         </div>
       </div>
+
+      {/* Current Work Experience Highlight */}
+      {WORK_EXPERIENCE[0] && (
+        <button
+          type="button"
+          onClick={() => onOpenApp('experience')}
+          className="group mt-3.5 flex w-full items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-gradient-to-r from-amber-500/[0.08] via-slate-900/70 to-emerald-500/[0.06] p-3.5 text-left transition hover:border-amber-400/50"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-slate-950/80 text-amber-400">
+              <Briefcase className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[10px] font-semibold text-amber-300 uppercase">
+                  Work Experience
+                </span>
+                <span className="font-mono text-[10px] text-slate-400">
+                  · {WORK_EXPERIENCE[0].period}
+                </span>
+              </div>
+              <div className="mt-0.5 truncate text-sm font-bold text-white">
+                {WORK_EXPERIENCE[0].role} — {WORK_EXPERIENCE[0].company}
+              </div>
+              <div className="truncate text-[11px] text-slate-300">
+                Kak Kenduri Ops (57% payload cut), Tender Automation (GCP/Vercel), &amp; OE 3D Command Centre
+              </div>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 shrink-0 text-amber-300 transition group-hover:translate-x-1" />
+        </button>
+      )}
 
       {/* Featured Projects Spotlight */}
       <div className="mt-5">

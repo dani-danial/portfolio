@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PROFILE, PROJECTS, SKILL_GROUPS } from '../../data/portfolio';
+import { PROFILE, PROJECTS, SKILL_GROUPS, WORK_EXPERIENCE } from '../../data/portfolio';
 import { formatMalaysiaFull } from '../../lib/time';
 
 interface TerminalLine {
@@ -20,6 +20,7 @@ const KNOWN_COMMANDS = [
   'ls',
   'cat about.txt',
   'projects',
+  'experience',
   'skills',
   'contact',
   'resume',
@@ -88,6 +89,7 @@ export function TerminalApp({ onOpenApp, onKeySound }: TerminalAppProps) {
         { kind: 'out', text: '  whoami           Show developer profile summary' },
         { kind: 'out', text: '  neofetch         Display DanialOS workstation system info' },
         { kind: 'out', text: '  projects         List all 7 public GitHub repositories' },
+        { kind: 'out', text: '  experience       Show Software Support Intern work history' },
         { kind: 'out', text: '  skills           Print technical stack grouped by domain' },
         { kind: 'out', text: '  ls               List virtual home directory files' },
         { kind: 'out', text: '  cat about.txt    Read developer bio' },
@@ -144,6 +146,18 @@ export function TerminalApp({ onOpenApp, onKeySound }: TerminalAppProps) {
         });
       });
       out.push({ kind: 'out', text: 'Tip: run "open projects" to inspect details visually.' });
+    } else if (cmd === 'experience') {
+      WORK_EXPERIENCE.forEach((w) => {
+        out.push(
+          { kind: 'accent', text: `${w.role} — ${w.company} (${w.period})` },
+          { kind: 'out', text: `  Location: ${w.location}` },
+          ...w.initiatives.map((init) => ({
+            kind: 'out' as const,
+            text: `  • ${init.name}: ${init.summary}`,
+          })),
+          { kind: 'out', text: 'Tip: run "open experience" for the full breakdown.' }
+        );
+      });
     } else if (cmd === 'skills') {
       SKILL_GROUPS.forEach((g) => {
         out.push({ kind: 'accent', text: `[${g.label}]` });

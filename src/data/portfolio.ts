@@ -33,11 +33,29 @@ export interface TimelineItem {
   tags: string[];
 }
 
+export interface WorkInitiative {
+  name: string;
+  summary: string;
+  bullets: string[];
+  stack: string[];
+}
+
+export interface WorkExperienceItem {
+  role: string;
+  company: string;
+  location: string;
+  period: string;
+  badge: string;
+  overview: string;
+  metrics: { value: string; label: string }[];
+  initiatives: WorkInitiative[];
+}
+
 export const PROFILE = {
   fullName: 'Muhammad Danial Danny Bin Mazlan',
   shortName: 'Danial Danny',
   handle: 'dani-danial',
-  role: 'Netcentric Computing Graduate · Full-Stack & Mobile Developer',
+  role: 'Software Support Intern · Full-Stack & Mobile Developer',
   tagline:
     'Building secure full-stack systems, AI-powered mobile apps, digital forensics tools, and interactive 3D web experiences.',
   university: 'UiTM Melaka Kampus Jasin',
@@ -211,8 +229,8 @@ export const PROJECTS: ProjectItem[] = [
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     label: 'Backend & Full-Stack',
-    level: 'Intermediate',
-    items: ['Laravel / Blade', 'Node.js', 'React', 'TypeScript', 'Tailwind CSS', 'Three.js', 'C++', 'C# (.NET)'],
+    level: 'Production',
+    items: ['Laravel / Blade', 'Node.js', 'React', 'TypeScript', 'Tailwind CSS', 'Supabase / PostgreSQL', 'Vercel', 'Three.js'],
   },
   {
     label: 'Mobile & Computer Vision',
@@ -227,7 +245,56 @@ export const SKILL_GROUPS: SkillGroup[] = [
   {
     label: 'Cloud AI & Data Pipelines',
     level: 'Intermediate',
-    items: ['Google Cloud Vertex AI', 'Gemini API', 'Apache Airflow', 'BigQuery', 'Cloudflare Workers'],
+    items: ['Google Cloud (GCP)', 'Vertex AI & Gemini', 'Gmail API Automation', 'Apache Airflow', 'BigQuery', 'Cloudflare Workers'],
+  },
+];
+
+export const WORK_EXPERIENCE: WorkExperienceItem[] = [
+  {
+    role: 'Software Support Intern',
+    company: 'Utopia Accelerator Sdn Bhd',
+    location: 'Sunway Putra Tower, Kuala Lumpur',
+    period: 'Sep 2026 — Present',
+    badge: 'Current Role',
+    overview:
+      'Supporting and shipping full-stack features, database optimizations, cloud deployments, and operational bug fixes across live enterprise platforms spanning sales, warehouse inventory, driver logistics, and automated tender pipelines.',
+    metrics: [
+      { value: '57%', label: 'Page Payload Cut (1,193 → 510 KB)' },
+      { value: '3', label: 'Production Systems Shipped' },
+      { value: '590+', label: 'Locked Stock Units Reconciled' },
+    ],
+    initiatives: [
+      {
+        name: 'Kak Kenduri Enterprise Ops & Inventory Platform',
+        summary: 'Production sales, warehouse stocktaking, accounting & driver delivery web/mobile suite',
+        bullets: [
+          'Reduced Coconut sales page data transfer by ~57% (1,193 KB to 510 KB) via server-side report totals, query pagination, and incremental Google Sheets row syncing to cut Supabase egress costs.',
+          'Migrated legacy Coconut sales data into the primary Supabase database, reconciled ReplyBox & AutoCount sales/accounting totals, and fixed out-of-sequence trip stock locks (releasing 590 chairs).',
+          'Built inventory item profiles, fuzzy phone-number order search with data backfill, tiered automated pricing, Delivery Order/invoice checklists, FOC lines, and two-step driver cash bank-in verification.',
+          'Shipped Ops driver app and portal improvements across Kak Kenduri and Scaffolding units including claim trips, job completion reversal, event PIC actions, and live stock sync.',
+        ],
+        stack: ['Supabase', 'PostgreSQL', 'React / TypeScript', 'Google Sheets Sync', 'AutoCount', 'Ops Driver App'],
+      },
+      {
+        name: 'Tender Automation Platform',
+        summary: 'Automated Gmail tender ingestion, RBAC, finance tracking & cloud hosting',
+        bullets: [
+          'Configured Supabase + Google Cloud Project (GCP) infrastructure and built automated Gmail API email monitoring and scraping pipelines for incoming tender notifications.',
+          'Implemented Role-Based Access Control (RBAC), integrated a Finance tracking module for project fee estimates and billing metadata, and resolved MIME/encoding PDF streaming defects.',
+          'Provisioned a Virtual Machine (VM) for background automation workers and finalized production web deployment on Vercel with custom domain routing and Supabase Auth.',
+        ],
+        stack: ['GCP', 'Gmail API', 'Supabase', 'Vercel', 'RBAC', 'Linux VM'],
+      },
+      {
+        name: 'OE Command Centre — 3D Island Visualisation',
+        summary: 'Real-time 3D operational command centre built in Roblox client/server scripting',
+        bullets: [
+          'Refined 3D structural modelling for Twin Towers, Menara KL, and six operational buildings including interior/exterior details and clean geometry surfaces.',
+          'Tuned crew-following camera framing and implemented autonomous NPC building interactions and mood-based expressions across client and server scripts.',
+        ],
+        stack: ['Roblox Studio', 'Lua Client/Server', '3D Modelling', 'Camera Rigging'],
+      },
+    ],
   },
 ];
 

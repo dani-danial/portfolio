@@ -62,13 +62,13 @@ export const APPS: AppDefinition[] = [
   },
   {
     id: 'experience',
-    title: 'Resume & Credentials (CGPA 3.40)',
-    shortLabel: 'Resume',
+    title: 'Experience & Education — Danial Danny',
+    shortLabel: 'Experience',
     icon: Briefcase,
     accentClass: 'text-amber-400',
-    defaultPos: { x: 245, y: 70 },
-    defaultSize: { w: 740, h: 585 },
-    minSize: { w: 460, h: 360 },
+    defaultPos: { x: 205, y: 58 },
+    defaultSize: { w: 820, h: 610 },
+    minSize: { w: 500, h: 380 },
   },
   {
     id: 'terminal',
