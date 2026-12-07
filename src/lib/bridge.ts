@@ -1,6 +1,6 @@
 import type { SoundEffect } from './audio';
 
-export type CameraPreset = 'desk' | 'monitor' | 'closeup';
+export type CameraPreset = 'desk' | 'monitor' | 'closeup' | 'phone';
 
 export type OsToHostPayload =
   | { type: 'os-ready' }

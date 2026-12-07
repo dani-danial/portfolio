@@ -9,23 +9,21 @@ import { DeskWorkspace } from './scene/DeskWorkspace';
 function detectWebGL(): boolean {
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(
-      canvas.getContext('webgl2') || canvas.getContext('webgl')
-    );
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
   } catch {
     return false;
   }
 }
 
-function useCompactMode(): boolean {
-  const [compact, setCompact] = useState(() => {
+function useMobileDevice(): boolean {
+  const [mobile, setMobile] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.innerWidth < 900 || window.matchMedia('(pointer: coarse)').matches;
   });
 
   useEffect(() => {
     const check = () => {
-      setCompact(
+      setMobile(
         window.innerWidth < 900 || window.matchMedia('(pointer: coarse)').matches
       );
     };
@@ -33,28 +31,35 @@ function useCompactMode(): boolean {
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  return compact;
+  return mobile;
 }
 
 export function App() {
-  const compactViewport = useCompactMode();
-  const [force3D, setForce3D] = useState(false);
+  const mobile = useMobileDevice();
   const [webglSupported] = useState(() => detectWebGL());
+  const [fullscreenPhone, setFullscreenPhone] = useState(false);
 
   const [sceneReady, setSceneReady] = useState(false);
   const [osReady, setOsReady] = useState(false);
   const [started, setStarted] = useState(false);
 
-  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('desk');
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>(() =>
+    mobile ? 'phone' : 'desk'
+  );
   const [lampOn, setLampOn] = useState(true);
   const [crtEnabled, setCrtEnabled] = useState(true);
   const [muted, setMuted] = useState(false);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
-  const usePhoneFallback = !webglSupported || (compactViewport && !force3D);
+  // Sync default camera preset if viewport crosses mobile/desktop threshold
+  useEffect(() => {
+    setCameraPreset(mobile ? 'phone' : 'desk');
+  }, [mobile]);
 
-  // Listen to messages from embedded DanialOS iframe
+  const showFullscreenPhone = !webglSupported || (mobile && fullscreenPhone);
+
+  // Listen to messages from embedded DanialOS / PhoneOS iframe
   useEffect(() => {
     const onMessage = (event: MessageEvent<OsToHostMessage>) => {
       const data = event.data;
@@ -67,20 +72,20 @@ export function App() {
       } else if (data.type === 'toggle-crt') {
         setCrtEnabled(data.enabled);
       } else if (data.type === 'focus-monitor') {
-        setCameraPreset('monitor');
+        setCameraPreset(mobile ? 'phone' : 'monitor');
       }
     };
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, []);
+  }, [mobile]);
 
-  // Fallback readiness safety timer if iframe postMessage arrives before listener
+  // Safety readiness timer in case iframe fires os-ready early
   useEffect(() => {
-    if (usePhoneFallback) return;
+    if (showFullscreenPhone) return;
     const t = window.setTimeout(() => setOsReady(true), 2200);
     return () => window.clearTimeout(t);
-  }, [usePhoneFallback]);
+  }, [showFullscreenPhone]);
 
   const handleSceneReady = useCallback(() => {
     setSceneReady(true);
@@ -124,18 +129,34 @@ export function App() {
 
   const bootSteps = useMemo<BootStep[]>(
     () => [
-      { id: 'webgl', label: 'Checking WebGL2 & CSS3D renderer', done: webglSupported },
-      { id: 'desk', label: 'Mounting 3D Studio Desk & Lighting', done: sceneReady },
-      { id: 'os', label: 'Starting DanialOS v2.6 Window Manager', done: osReady },
+      { id: 'webgl', label: 'Checking WebGL2 & 3D projection', done: webglSupported },
+      {
+        id: 'desk',
+        label: mobile
+          ? 'Mounting 3D Desk & Smartphone Dock'
+          : 'Mounting 3D Studio Desk & Lighting',
+        done: sceneReady,
+      },
+      {
+        id: 'os',
+        label: mobile
+          ? 'Booting DanialOS Mobile on 3D Phone'
+          : 'Starting DanialOS v2.6 Window Manager',
+        done: osReady,
+      },
     ],
-    [webglSupported, sceneReady, osReady]
+    [webglSupported, mobile, sceneReady, osReady]
   );
 
-  if (usePhoneFallback) {
+  if (showFullscreenPhone) {
     return (
-      <PhoneOS
-        onForce3D={webglSupported ? () => setForce3D(true) : undefined}
-      />
+      <div className="h-dvh w-full overflow-hidden">
+        <PhoneOS
+          onExitFullscreen={
+            webglSupported ? () => setFullscreenPhone(false) : undefined
+          }
+        />
+      </div>
     );
   }
 
@@ -143,9 +164,10 @@ export function App() {
     <main className="relative h-dvh w-full overflow-hidden bg-[#070a10]">
       <DeskWorkspace
         started={started}
+        mobile={mobile}
         cameraPreset={cameraPreset}
         lampOn={lampOn}
-        osSrc="/os.html"
+        osSrc={mobile ? '/os.html?mode=phone' : '/os.html'}
         iframeRef={iframeRef}
         onSceneReady={handleSceneReady}
         onToggleLamp={handleToggleLamp}
@@ -155,12 +177,15 @@ export function App() {
         <BootGate
           steps={bootSteps}
           ready={sceneReady && osReady}
+          mobile={mobile}
           onStart={handleStart}
+          onSkipFullscreen={mobile ? () => setFullscreenPhone(true) : undefined}
         />
       )}
 
       {started && (
         <WorkspaceHud
+          mobile={mobile}
           cameraPreset={cameraPreset}
           onCameraPreset={handleCameraPreset}
           lampOn={lampOn}
@@ -169,6 +194,7 @@ export function App() {
           onToggleCrt={handleToggleCrt}
           muted={muted}
           onToggleMute={handleToggleMute}
+          onFullscreenPhone={mobile ? () => setFullscreenPhone(true) : undefined}
         />
       )}
     </main>

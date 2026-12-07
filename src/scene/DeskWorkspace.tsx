@@ -5,6 +5,7 @@ import { computeQuadMatrix3d } from '../lib/homography';
 import {
   createFeltTexture,
   createKeyboardTexture,
+  createMonitorAmbientTexture,
   createMonitorBadgeTexture,
   createPhoneScreenTexture,
   createPosterTexture,
@@ -13,6 +14,7 @@ import {
 
 interface DeskWorkspaceProps {
   started: boolean;
+  mobile: boolean;
   cameraPreset: CameraPreset;
   lampOn: boolean;
   osSrc: string;
@@ -28,8 +30,16 @@ const SCREEN_H = 3.4;
 const MONITOR_POS = new THREE.Vector3(0, 2.55, -1.12);
 const MONITOR_ROT_X = -0.045;
 
+const PHONE_PX_W = 390;
+const PHONE_PX_H = 844;
+const PHONE_W = 0.62;
+const PHONE_H = (PHONE_W * PHONE_PX_H) / PHONE_PX_W;
+const PHONE_POS = new THREE.Vector3(-3.15, 0.84, 0.56);
+const PHONE_ROT_Y = 0.42;
+const PHONE_ROT_X = -0.22;
+
 const PRESET_VIEWS: Record<
-  'boot' | CameraPreset,
+  'boot' | 'desk' | 'monitor' | 'closeup',
   { pos: THREE.Vector3; target: THREE.Vector3 }
 > = {
   boot: {
@@ -52,6 +62,7 @@ const PRESET_VIEWS: Record<
 
 export function DeskWorkspace({
   started,
+  mobile,
   cameraPreset,
   lampOn,
   osSrc,
@@ -121,9 +132,13 @@ export function DeskWorkspace({
     renderer.domElement.style.position = 'absolute';
     renderer.domElement.style.inset = '0';
     renderer.domElement.style.zIndex = '1';
+    renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
 
-    // 2. Embedded DanialOS iframe mapped via exact 4-corner 3D->2D homography matrix3d
+    // 2. Embedded iframe (Desktop Monitor OS or Mobile 3D Smartphone OS) via 4-corner homography
+    const overlayPxW = mobile ? PHONE_PX_W : SCREEN_PX_W;
+    const overlayPxH = mobile ? PHONE_PX_H : SCREEN_PX_H;
+
     const overlayLayer = document.createElement('div');
     overlayLayer.style.position = 'absolute';
     overlayLayer.style.inset = '0';
@@ -136,21 +151,23 @@ export function DeskWorkspace({
     screenHolder.style.position = 'absolute';
     screenHolder.style.top = '0';
     screenHolder.style.left = '0';
-    screenHolder.style.width = `${SCREEN_PX_W}px`;
-    screenHolder.style.height = `${SCREEN_PX_H}px`;
+    screenHolder.style.width = `${overlayPxW}px`;
+    screenHolder.style.height = `${overlayPxH}px`;
     screenHolder.style.transformOrigin = '0 0';
     screenHolder.style.willChange = 'transform';
     screenHolder.style.background = '#070a0f';
-    screenHolder.style.borderRadius = '8px';
+    screenHolder.style.borderRadius = mobile ? '32px' : '8px';
     screenHolder.style.overflow = 'hidden';
-    screenHolder.style.boxShadow = '0 0 36px rgba(16, 185, 129, 0.18)';
+    screenHolder.style.boxShadow = mobile
+      ? '0 0 24px rgba(16, 185, 129, 0.2)'
+      : '0 0 36px rgba(16, 185, 129, 0.18)';
     screenHolder.style.pointerEvents = 'auto';
 
     const iframe = document.createElement('iframe');
     iframe.src = osSrc;
-    iframe.title = 'DanialOS Desktop Screen';
-    iframe.style.width = `${SCREEN_PX_W}px`;
-    iframe.style.height = `${SCREEN_PX_H}px`;
+    iframe.title = mobile ? 'DanialOS Smartphone Screen' : 'DanialOS Desktop Screen';
+    iframe.style.width = `${overlayPxW}px`;
+    iframe.style.height = `${overlayPxH}px`;
     iframe.style.border = '0';
     iframe.style.display = 'block';
     iframe.style.background = '#070a0f';
@@ -167,6 +184,7 @@ export function DeskWorkspace({
     const phoneScreenData = createPhoneScreenTexture();
     const phoneTex = phoneScreenData.texture;
     const badgeTex = createMonitorBadgeTexture();
+    const monitorAmbientTex = mobile ? createMonitorAmbientTexture() : null;
 
     const phoneClockInterval = window.setInterval(phoneScreenData.updateClock, 10000);
 
@@ -421,6 +439,15 @@ export function DeskWorkspace({
       amberDot
     );
 
+    if (monitorAmbientTex) {
+      const ambientScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(SCREEN_W, SCREEN_H),
+        new THREE.MeshBasicMaterial({ map: monitorAmbientTex })
+      );
+      ambientScreen.position.z = 0.04;
+      monitorGroup.add(ambientScreen);
+    }
+
     // Monitor Stand Neck & Heavy Base
     const standNeck = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.35, 0.24), brushedAluminumMat);
     standNeck.position.set(0, 0.68, -1.48);
@@ -620,19 +647,75 @@ export function DeskWorkspace({
 
     mugGroup.add(coaster, mug, coffee, handle);
 
-    // 12. Smartphone on Angled Desk Dock
-    const phoneGroup = new THREE.Group();
-    phoneGroup.position.set(-3.45, 0.34, 0.15);
-    phoneGroup.rotation.y = 0.44;
-    phoneGroup.rotation.x = -0.35;
-    const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.08, 0.06), darkMetalMat);
-    phoneBody.castShadow = true;
-    const phoneScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.5, 1.0),
-      new THREE.MeshBasicMaterial({ map: phoneTex })
+    // 12. Flagship Smartphone on Wireless Charging Desk Dock
+    const phoneDock = new THREE.Group();
+    phoneDock.position.set(PHONE_POS.x, 0, PHONE_POS.z);
+    phoneDock.rotation.y = PHONE_ROT_Y;
+
+    const dockBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.48, 0.08, 28),
+      darkMetalMat
     );
-    phoneScreen.position.z = 0.032;
-    phoneGroup.add(phoneBody, phoneScreen);
+    dockBase.position.y = 0.04;
+    dockBase.castShadow = true;
+    dockBase.receiveShadow = true;
+
+    const dockRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.41, 0.015, 8, 32),
+      emeraldGlowMat
+    );
+    dockRing.rotation.x = Math.PI / 2;
+    dockRing.position.y = 0.085;
+
+    const dockStem = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.72, 0.1),
+      brushedAluminumMat
+    );
+    dockStem.position.set(0, 0.42, -0.14);
+    dockStem.rotation.x = -0.22;
+    dockStem.castShadow = true;
+
+    phoneDock.add(dockBase, dockRing, dockStem);
+    scene.add(phoneDock);
+
+    const phoneGroup = new THREE.Group();
+    phoneGroup.position.copy(PHONE_POS);
+    phoneGroup.rotation.order = 'YXZ';
+    phoneGroup.rotation.y = PHONE_ROT_Y;
+    phoneGroup.rotation.x = PHONE_ROT_X;
+
+    const phoneOuterW = PHONE_W + 0.075;
+    const phoneOuterH = PHONE_H + 0.085;
+    const phoneBody = new THREE.Mesh(
+      new THREE.BoxGeometry(phoneOuterW, phoneOuterH, 0.075),
+      brushedAluminumMat
+    );
+    phoneBody.castShadow = true;
+
+    const phoneFrontRim = new THREE.Mesh(
+      new THREE.BoxGeometry(PHONE_W + 0.04, PHONE_H + 0.045, 0.082),
+      darkMetalMat
+    );
+
+    const powerBtn = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.16, 0.025), darkMetalMat);
+    powerBtn.position.set(phoneOuterW / 2 + 0.008, 0.16, 0);
+
+    const volUpBtn = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.12, 0.025), darkMetalMat);
+    volUpBtn.position.set(-phoneOuterW / 2 - 0.008, 0.24, 0);
+
+    const volDownBtn = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.12, 0.025), darkMetalMat);
+    volDownBtn.position.set(-phoneOuterW / 2 - 0.008, 0.08, 0);
+
+    phoneGroup.add(phoneBody, phoneFrontRim, powerBtn, volUpBtn, volDownBtn);
+
+    if (!mobile) {
+      const phoneScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(PHONE_W, PHONE_H),
+        new THREE.MeshBasicMaterial({ map: phoneTex })
+      );
+      phoneScreen.position.z = 0.044;
+      phoneGroup.add(phoneScreen);
+    }
     scene.add(phoneGroup);
 
     // 13. Potted Succulent on Right Back Corner
@@ -761,25 +844,46 @@ export function DeskWorkspace({
     };
     window.addEventListener('resize', onResize);
 
-    // Precompute monitor inner screen corners in monitorGroup local space
-    const screenPlaneZ = 0.09;
-    const localTL = new THREE.Vector3(-SCREEN_W / 2, SCREEN_H / 2, screenPlaneZ);
-    const localTR = new THREE.Vector3(SCREEN_W / 2, SCREEN_H / 2, screenPlaneZ);
-    const localBL = new THREE.Vector3(-SCREEN_W / 2, -SCREEN_H / 2, screenPlaneZ);
-    const localBR = new THREE.Vector3(SCREEN_W / 2, -SCREEN_H / 2, screenPlaneZ);
+    // Precompute target screen corners (3D Monitor on Desktop, 3D Smartphone on Mobile)
+    const targetGroup = mobile ? phoneGroup : monitorGroup;
+    const targetW = mobile ? PHONE_W : SCREEN_W;
+    const targetH = mobile ? PHONE_H : SCREEN_H;
+    const screenPlaneZ = mobile ? 0.046 : 0.09;
+
+    const localTL = new THREE.Vector3(-targetW / 2, targetH / 2, screenPlaneZ);
+    const localTR = new THREE.Vector3(targetW / 2, targetH / 2, screenPlaneZ);
+    const localBL = new THREE.Vector3(-targetW / 2, -targetH / 2, screenPlaneZ);
+    const localBR = new THREE.Vector3(targetW / 2, -targetH / 2, screenPlaneZ);
     const projTL = new THREE.Vector3();
     const projTR = new THREE.Vector3();
     const projBL = new THREE.Vector3();
     const projBR = new THREE.Vector3();
 
+    const phoneNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(phoneGroup.quaternion).normalize();
+    const phoneUp = new THREE.Vector3(0, 1, 0).applyQuaternion(phoneGroup.quaternion).normalize();
+
+    const getPhoneFocusPose = (fillFactor: number): { pos: THREE.Vector3; target: THREE.Vector3 } => {
+      const aspect = Math.max(0.35, viewW / Math.max(1, viewH));
+      const halfTanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const halfTanH = halfTanV * aspect;
+
+      const distH = (PHONE_H * 0.56) / (fillFactor * halfTanV);
+      const distW = (PHONE_W * 0.62) / (0.86 * halfTanH);
+      const dist = Math.max(distH, distW);
+
+      const target = PHONE_POS.clone().addScaledVector(phoneUp, -0.02);
+      const pos = target.clone().addScaledVector(phoneNormal, dist);
+      return { pos, target };
+    };
+
     const syncScreenOverlay = () => {
-      monitorGroup.updateMatrixWorld(true);
+      targetGroup.updateMatrixWorld(true);
       camera.updateMatrixWorld(true);
 
-      projTL.copy(localTL).applyMatrix4(monitorGroup.matrixWorld).project(camera);
-      projTR.copy(localTR).applyMatrix4(monitorGroup.matrixWorld).project(camera);
-      projBL.copy(localBL).applyMatrix4(monitorGroup.matrixWorld).project(camera);
-      projBR.copy(localBR).applyMatrix4(monitorGroup.matrixWorld).project(camera);
+      projTL.copy(localTL).applyMatrix4(targetGroup.matrixWorld).project(camera);
+      projTR.copy(localTR).applyMatrix4(targetGroup.matrixWorld).project(camera);
+      projBL.copy(localBL).applyMatrix4(targetGroup.matrixWorld).project(camera);
+      projBR.copy(localBR).applyMatrix4(targetGroup.matrixWorld).project(camera);
 
       // Hide overlay if any corner is behind the camera plane
       if (projTL.z > 1 || projTR.z > 1 || projBL.z > 1 || projBR.z > 1) {
@@ -788,8 +892,8 @@ export function DeskWorkspace({
       }
 
       const matrix = computeQuadMatrix3d(
-        SCREEN_PX_W,
-        SCREEN_PX_H,
+        overlayPxW,
+        overlayPxH,
         { x: (projTL.x * 0.5 + 0.5) * viewW, y: (-projTL.y * 0.5 + 0.5) * viewH },
         { x: (projTR.x * 0.5 + 0.5) * viewW, y: (-projTR.y * 0.5 + 0.5) * viewH },
         { x: (projBL.x * 0.5 + 0.5) * viewW, y: (-projBL.y * 0.5 + 0.5) * viewH },
@@ -851,15 +955,41 @@ export function DeskWorkspace({
       screenLight.intensity = 3.2 + Math.sin(elapsed * 1.4) * 0.18;
 
       // Compute camera target pose
-      const activeKey = startedRef.current ? presetRef.current : 'boot';
-      const baseView = PRESET_VIEWS[activeKey];
-      desiredTarget.copy(baseView.target);
+      let basePos: THREE.Vector3;
+      let baseTarget: THREE.Vector3;
 
-      const offsetVec = baseView.pos.clone().sub(baseView.target);
+      if (!startedRef.current) {
+        basePos = PRESET_VIEWS.boot.pos;
+        baseTarget = PRESET_VIEWS.boot.target;
+      } else if (presetRef.current === 'phone') {
+        const pose = getPhoneFocusPose(mobile ? 0.72 : 0.76);
+        basePos = pose.pos;
+        baseTarget = pose.target;
+      } else if (mobile && presetRef.current === 'desk') {
+        const pose = getPhoneFocusPose(0.42);
+        basePos = pose.pos.clone().add(new THREE.Vector3(1.15, 0.7, 0.9));
+        baseTarget = new THREE.Vector3(-2.1, 1.35, -0.2);
+      } else {
+        const presetKey =
+          presetRef.current === 'monitor' || presetRef.current === 'closeup'
+            ? presetRef.current
+            : 'desk';
+        basePos = PRESET_VIEWS[presetKey].pos;
+        baseTarget = PRESET_VIEWS[presetKey].target;
+      }
+
+      desiredTarget.copy(baseTarget);
+
+      const offsetVec = basePos.clone().sub(baseTarget);
       const spherical = new THREE.Spherical().setFromVector3(offsetVec);
 
       if (startedRef.current) {
-        const parallaxScale = presetRef.current === 'desk' ? 0.045 : 0.014;
+        const parallaxScale =
+          mobile || presetRef.current === 'phone'
+            ? 0.008
+            : presetRef.current === 'desk'
+              ? 0.042
+              : 0.014;
         spherical.theta += orbitOffsetRef.current.yaw + mouseParallax.x * parallaxScale;
         spherical.phi = THREE.MathUtils.clamp(
           spherical.phi + orbitOffsetRef.current.pitch + mouseParallax.y * (parallaxScale * 0.65),
@@ -868,7 +998,7 @@ export function DeskWorkspace({
         );
         spherical.radius = THREE.MathUtils.clamp(
           spherical.radius + orbitOffsetRef.current.zoom,
-          2.6,
+          mobile ? 1.5 : 2.6,
           8.6
         );
       } else {
@@ -903,6 +1033,7 @@ export function DeskWorkspace({
       posterTex.dispose();
       phoneTex.dispose();
       badgeTex.dispose();
+      monitorAmbientTex?.dispose();
       renderer.dispose();
 
       if (renderer.domElement.parentNode === container) {
@@ -912,7 +1043,7 @@ export function DeskWorkspace({
         container.removeChild(overlayLayer);
       }
     };
-  }, [osSrc, iframeRef, onSceneReady]);
+  }, [mobile, osSrc, iframeRef, onSceneReady]);
 
   return (
     <div

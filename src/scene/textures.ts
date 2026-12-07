@@ -288,3 +288,63 @@ export function createMonitorBadgeTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+export function createMonitorAmbientTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = createCanvas(640, 400);
+  ctx.fillStyle = '#070b12';
+  ctx.fillRect(0, 0, 640, 400);
+
+  // Subtle aurora glows
+  const g1 = ctx.createRadialGradient(140, 90, 10, 140, 90, 220);
+  g1.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+  g1.addColorStop(1, 'rgba(16, 185, 129, 0)');
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, 640, 400);
+
+  const g2 = ctx.createRadialGradient(520, 320, 10, 520, 320, 220);
+  g2.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
+  g2.addColorStop(1, 'rgba(245, 158, 11, 0)');
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, 640, 400);
+
+  // Top bar
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  ctx.fillRect(0, 0, 640, 24);
+  ctx.fillStyle = '#34d399';
+  ctx.font = '700 11px monospace';
+  ctx.fillText('DANIAL.OS v2.6', 14, 16);
+
+  // Stylized glowing OS window mockup in background
+  ctx.fillStyle = 'rgba(11, 17, 28, 0.92)';
+  ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(105, 52, 430, 260, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '700 20px monospace';
+  ctx.fillText('DANIAL DANNY', 132, 102);
+  ctx.fillStyle = '#34d399';
+  ctx.font = '500 13px monospace';
+  ctx.fillText('NETCENTRIC COMPUTING · CDCS251', 132, 128);
+
+  // Faux code/repo bars
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(52, 211, 153, 0.22)' : 'rgba(148, 163, 184, 0.14)';
+    ctx.beginPath();
+    ctx.roundRect(132, 156 + i * 26, 220 + (i % 3) * 65, 14, 4);
+    ctx.fill();
+  }
+
+  // Bottom dock pill
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.beginPath();
+  ctx.roundRect(215, 348, 210, 34, 12);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

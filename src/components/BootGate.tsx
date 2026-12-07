@@ -11,10 +11,18 @@ export interface BootStep {
 interface BootGateProps {
   steps: BootStep[];
   ready: boolean;
+  mobile: boolean;
   onStart: () => void;
+  onSkipFullscreen?: () => void;
 }
 
-export function BootGate({ steps, ready, onStart }: BootGateProps) {
+export function BootGate({
+  steps,
+  ready,
+  mobile,
+  onStart,
+  onSkipFullscreen,
+}: BootGateProps) {
   useEffect(() => {
     if (!ready) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -96,15 +104,29 @@ export function BootGate({ steps, ready, onStart }: BootGateProps) {
             }`}
           >
             <Power className="h-4 w-4 transition-transform group-hover:scale-110" />
-            {ready ? 'POWER ON WORKSPACE' : 'INITIALIZING DESK...'}
+            {ready
+              ? mobile
+                ? 'POWER ON PHONE'
+                : 'POWER ON WORKSPACE'
+              : 'INITIALIZING DESK...'}
           </button>
 
-          <a
-            href="/os.html"
-            className="text-center font-mono text-xs text-slate-400 underline decoration-slate-600 underline-offset-4 transition hover:text-emerald-300"
-          >
-            Skip to 2D OS →
-          </a>
+          {mobile && onSkipFullscreen ? (
+            <button
+              type="button"
+              onClick={onSkipFullscreen}
+              className="text-center font-mono text-xs text-slate-400 underline decoration-slate-600 underline-offset-4 transition hover:text-emerald-300"
+            >
+              Skip to Fullscreen PhoneOS →
+            </button>
+          ) : (
+            <a
+              href="/os.html"
+              className="text-center font-mono text-xs text-slate-400 underline decoration-slate-600 underline-offset-4 transition hover:text-emerald-300"
+            >
+              Skip to 2D OS →
+            </a>
+          )}
         </div>
 
         {ready && (
