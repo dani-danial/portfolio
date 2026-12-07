@@ -3,7 +3,12 @@ import { BootGate, type BootStep } from './components/BootGate';
 import { PhoneOS } from './components/PhoneOS';
 import { WorkspaceHud } from './components/WorkspaceHud';
 import { workstationAudio } from './lib/audio';
-import { postToOs, type CameraPreset, type OsToHostMessage } from './lib/bridge';
+import {
+  postToOs,
+  type CameraPreset,
+  type LightingMood,
+  type OsToHostMessage,
+} from './lib/bridge';
 import { DeskWorkspace } from './scene/DeskWorkspace';
 
 function detectWebGL(): boolean {
@@ -46,7 +51,9 @@ export function App() {
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>(() =>
     mobile ? 'phone' : 'desk'
   );
+  const [lightingMood, setLightingMood] = useState<LightingMood>('night');
   const [lampOn, setLampOn] = useState(true);
+  const [rainOn, setRainOn] = useState(false);
   const [crtEnabled, setCrtEnabled] = useState(true);
   const [muted, setMuted] = useState(false);
 
@@ -94,6 +101,26 @@ export function App() {
   const handleToggleLamp = useCallback(() => {
     workstationAudio.play('lamp');
     setLampOn((prev) => !prev);
+  }, []);
+
+  const handleCycleMood = useCallback(() => {
+    workstationAudio.play('click');
+    setLightingMood((prev) =>
+      prev === 'night' ? 'cyber' : prev === 'cyber' ? 'dawn' : 'night'
+    );
+  }, []);
+
+  const handleToggleRain = useCallback(() => {
+    workstationAudio.play('click');
+    setRainOn((prev) => {
+      const next = !prev;
+      workstationAudio.setRain(next);
+      return next;
+    });
+  }, []);
+
+  const handlePcRgbCycle = useCallback(() => {
+    workstationAudio.play('rgb');
   }, []);
 
   const handleToggleCrt = useCallback(() => {
@@ -166,11 +193,14 @@ export function App() {
         started={started}
         mobile={mobile}
         cameraPreset={cameraPreset}
+        lightingMood={lightingMood}
         lampOn={lampOn}
         osSrc={mobile ? '/os.html?mode=phone' : '/os.html'}
         iframeRef={iframeRef}
         onSceneReady={handleSceneReady}
         onToggleLamp={handleToggleLamp}
+        onPcRgbCycle={handlePcRgbCycle}
+        onSelectPreset={handleCameraPreset}
       />
 
       {!started && (
@@ -188,8 +218,12 @@ export function App() {
           mobile={mobile}
           cameraPreset={cameraPreset}
           onCameraPreset={handleCameraPreset}
+          lightingMood={lightingMood}
+          onCycleMood={handleCycleMood}
           lampOn={lampOn}
           onToggleLamp={handleToggleLamp}
+          rainOn={rainOn}
+          onToggleRain={handleToggleRain}
           crtEnabled={crtEnabled}
           onToggleCrt={handleToggleCrt}
           muted={muted}

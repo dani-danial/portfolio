@@ -1,22 +1,30 @@
 import {
+  CloudRain,
   Expand,
   Eye,
   LampDesk,
   Maximize2,
   Monitor,
+  Moon,
   Smartphone,
+  Sparkles,
+  Sun,
   Tv,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import type { CameraPreset } from '../lib/bridge';
+import type { CameraPreset, LightingMood } from '../lib/bridge';
 
 interface WorkspaceHudProps {
   mobile: boolean;
   cameraPreset: CameraPreset;
   onCameraPreset: (preset: CameraPreset) => void;
+  lightingMood: LightingMood;
+  onCycleMood: () => void;
   lampOn: boolean;
   onToggleLamp: () => void;
+  rainOn: boolean;
+  onToggleRain: () => void;
   crtEnabled: boolean;
   onToggleCrt: () => void;
   muted: boolean;
@@ -35,12 +43,34 @@ const MOBILE_PRESETS: { id: CameraPreset; label: string; icon: typeof Monitor }[
   { id: 'desk', label: 'Desk', icon: Eye },
 ];
 
+const MOOD_META: Record<LightingMood, { label: string; icon: typeof Moon; style: string }> = {
+  night: {
+    label: 'Night',
+    icon: Moon,
+    style: 'bg-slate-800/80 text-slate-200 ring-1 ring-white/15',
+  },
+  cyber: {
+    label: 'Cyber',
+    icon: Sparkles,
+    style: 'bg-fuchsia-500/20 text-fuchsia-300 ring-1 ring-fuchsia-400/40',
+  },
+  dawn: {
+    label: 'Studio',
+    icon: Sun,
+    style: 'bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/40',
+  },
+};
+
 export function WorkspaceHud({
   mobile,
   cameraPreset,
   onCameraPreset,
+  lightingMood,
+  onCycleMood,
   lampOn,
   onToggleLamp,
+  rainOn,
+  onToggleRain,
   crtEnabled,
   onToggleCrt,
   muted,
@@ -48,6 +78,8 @@ export function WorkspaceHud({
   onFullscreenPhone,
 }: WorkspaceHudProps) {
   const presets = mobile ? MOBILE_PRESETS : DESKTOP_PRESETS;
+  const moodInfo = MOOD_META[lightingMood];
+  const MoodIcon = moodInfo.icon;
 
   return (
     <>
@@ -83,7 +115,7 @@ export function WorkspaceHud({
       </div>
 
       {/* Bottom Interactive Control Bar */}
-      <div className="fixed bottom-3 left-1/2 z-30 flex max-w-[95vw] -translate-x-1/2 items-center justify-center gap-1.5 rounded-2xl border border-white/12 bg-slate-950/82 px-2.5 py-1.5 shadow-2xl backdrop-blur-xl sm:bottom-4 sm:gap-2 sm:px-3 sm:py-2">
+      <div className="fixed bottom-3 left-1/2 z-30 flex max-w-[96vw] -translate-x-1/2 items-center justify-center gap-1.5 rounded-2xl border border-white/12 bg-slate-950/82 px-2.5 py-1.5 shadow-2xl backdrop-blur-xl sm:bottom-4 sm:gap-2 sm:px-3 sm:py-2">
         {/* Camera Presets */}
         <div className="flex items-center gap-1 rounded-xl bg-white/[0.04] p-1">
           {presets.map((p) => {
@@ -109,20 +141,43 @@ export function WorkspaceHud({
 
         <div className="h-5 w-px bg-white/12" />
 
-        {/* Environment Toggles */}
+        {/* Environment & Ambience Toggles */}
         <div className="flex items-center gap-1">
           <button
             type="button"
+            onClick={onCycleMood}
+            title="Cycle Studio Lighting Mood (Night / Cyber / Studio)"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-xs transition ${moodInfo.style}`}
+          >
+            <MoodIcon className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{moodInfo.label}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onToggleLamp}
-            title="Toggle Desk Lamp (or tap the 3D lamp)"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-xs transition ${
+            title="Toggle Desk Lamp (or click the 3D lamp)"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-xs transition ${
               lampOn
                 ? 'bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/40'
                 : 'text-slate-400 hover:bg-white/10 hover:text-slate-200'
             }`}
           >
             <LampDesk className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Lamp</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleRain}
+            title="Toggle Cozy Lo-Fi Rain Ambience"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-xs transition ${
+              rainOn && !muted
+                ? 'bg-cyan-400/20 text-cyan-300 ring-1 ring-cyan-400/40'
+                : 'text-slate-400 hover:bg-white/10 hover:text-slate-200'
+            }`}
+          >
+            <CloudRain className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Rain</span>
           </button>
 
           {!mobile && (
@@ -130,14 +185,13 @@ export function WorkspaceHud({
               type="button"
               onClick={onToggleCrt}
               title="Toggle CRT Scanlines"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-xs transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-xs transition ${
                 crtEnabled
                   ? 'bg-emerald-400/20 text-emerald-300 ring-1 ring-emerald-400/40'
                   : 'text-slate-400 hover:bg-white/10 hover:text-slate-200'
               }`}
             >
               <Tv className="h-3.5 w-3.5" />
-              CRT
             </button>
           )}
 
@@ -145,21 +199,20 @@ export function WorkspaceHud({
             type="button"
             onClick={onToggleMute}
             title={muted ? 'Unmute Sound' : 'Mute Sound'}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-xs text-slate-300 transition hover:bg-white/10 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 font-mono text-xs text-slate-300 transition hover:bg-white/10 hover:text-white"
           >
             {muted ? (
               <VolumeX className="h-3.5 w-3.5 text-rose-400" />
             ) : (
               <Volume2 className="h-3.5 w-3.5 text-emerald-400" />
             )}
-            <span className="hidden sm:inline">{muted ? 'Muted' : 'Sound'}</span>
           </button>
         </div>
       </div>
 
       {/* Subtle Bottom-Right Interaction Hint */}
-      <div className="pointer-events-none fixed right-4 bottom-4 z-20 hidden rounded-lg border border-white/8 bg-slate-950/65 px-2.5 py-1.5 font-mono text-[10px] text-slate-400 backdrop-blur-md lg:block">
-        Drag outside screen to orbit · Scroll to zoom · Click lamp to toggle
+      <div className="pointer-events-none fixed right-4 bottom-4 z-20 hidden rounded-lg border border-white/8 bg-slate-950/65 px-2.5 py-1.5 font-mono text-[10px] text-slate-400 backdrop-blur-md xl:block">
+        Drag to orbit · Click lamp, PC RGB, or phone · Ctrl+K inside OS
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import type { CameraPreset } from '../lib/bridge';
+import type { CameraPreset, LightingMood } from '../lib/bridge';
 import { computeQuadMatrix3d } from '../lib/homography';
 import {
   createFeltTexture,
@@ -9,6 +9,7 @@ import {
   createMonitorBadgeTexture,
   createPhoneScreenTexture,
   createPosterTexture,
+  createStickyNoteTexture,
   createWoodTexture,
 } from './textures';
 
@@ -16,11 +17,14 @@ interface DeskWorkspaceProps {
   started: boolean;
   mobile: boolean;
   cameraPreset: CameraPreset;
+  lightingMood: LightingMood;
   lampOn: boolean;
   osSrc: string;
   iframeRef: React.RefObject<HTMLIFrameElement | null>;
   onSceneReady: () => void;
   onToggleLamp: () => void;
+  onPcRgbCycle: () => void;
+  onSelectPreset: (preset: CameraPreset) => void;
 }
 
 const SCREEN_PX_W = 1280;
@@ -60,21 +64,86 @@ const PRESET_VIEWS: Record<
   },
 };
 
+const MOOD_THEMES: Record<
+  LightingMood,
+  {
+    bg: string;
+    ambientColor: string;
+    ambientInt: number;
+    hemiSky: string;
+    hemiInt: number;
+    lampColor: string;
+    lampSpotInt: number;
+    biasColor: string;
+    biasInt: number;
+    screenColor: string;
+    exposure: number;
+  }
+> = {
+  night: {
+    bg: '#070a10',
+    ambientColor: '#1f2c40',
+    ambientInt: 0.85,
+    hemiSky: '#3b5170',
+    hemiInt: 0.55,
+    lampColor: '#ffad4d',
+    lampSpotInt: 16,
+    biasColor: '#0ea5e9',
+    biasInt: 2.8,
+    screenColor: '#38d9a9',
+    exposure: 1.12,
+  },
+  cyber: {
+    bg: '#080716',
+    ambientColor: '#251a48',
+    ambientInt: 0.95,
+    hemiSky: '#6d28d9',
+    hemiInt: 0.65,
+    lampColor: '#d946ef',
+    lampSpotInt: 14,
+    biasColor: '#22d3ee',
+    biasInt: 4.5,
+    screenColor: '#38bdf8',
+    exposure: 1.18,
+  },
+  dawn: {
+    bg: '#131924',
+    ambientColor: '#4c576c',
+    ambientInt: 1.55,
+    hemiSky: '#fde68a',
+    hemiInt: 1.15,
+    lampColor: '#ffcf86',
+    lampSpotInt: 13,
+    biasColor: '#34d399',
+    biasInt: 2.2,
+    screenColor: '#6ee7b7',
+    exposure: 1.24,
+  },
+};
+
+const PC_RGB_PALETTE = ['#10b981', '#06b6d4', '#a855f7', '#f59e0b'];
+
 export function DeskWorkspace({
   started,
   mobile,
   cameraPreset,
+  lightingMood,
   lampOn,
   osSrc,
   iframeRef,
   onSceneReady,
   onToggleLamp,
+  onPcRgbCycle,
+  onSelectPreset,
 }: DeskWorkspaceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(started);
   const presetRef = useRef<CameraPreset>(cameraPreset);
+  const moodRef = useRef<LightingMood>(lightingMood);
   const lampOnRef = useRef(lampOn);
   const onToggleLampRef = useRef(onToggleLamp);
+  const onPcRgbCycleRef = useRef(onPcRgbCycle);
+  const onSelectPresetRef = useRef(onSelectPreset);
 
   // Orbit offset controlled by dragging outside the monitor
   const orbitOffsetRef = useRef({ yaw: 0, pitch: 0, zoom: 0 });
@@ -95,12 +164,24 @@ export function DeskWorkspace({
   }, [cameraPreset]);
 
   useEffect(() => {
+    moodRef.current = lightingMood;
+  }, [lightingMood]);
+
+  useEffect(() => {
     lampOnRef.current = lampOn;
   }, [lampOn]);
 
   useEffect(() => {
     onToggleLampRef.current = onToggleLamp;
   }, [onToggleLamp]);
+
+  useEffect(() => {
+    onPcRgbCycleRef.current = onPcRgbCycle;
+  }, [onPcRgbCycle]);
+
+  useEffect(() => {
+    onSelectPresetRef.current = onSelectPreset;
+  }, [onSelectPreset]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -173,6 +254,16 @@ export function DeskWorkspace({
     iframe.style.background = '#070a0f';
     iframe.setAttribute('allow', 'clipboard-write');
     screenHolder.appendChild(iframe);
+
+    // Subtle glass sheen reflection over the monitor/phone display
+    const glare = document.createElement('div');
+    glare.style.position = 'absolute';
+    glare.style.inset = '0';
+    glare.style.pointerEvents = 'none';
+    glare.style.background =
+      'linear-gradient(132deg, rgba(255,255,255,0.065) 0%, rgba(255,255,255,0.015) 26%, rgba(255,255,255,0) 48%)';
+    screenHolder.appendChild(glare);
+
     overlayLayer.appendChild(screenHolder);
     iframeRef.current = iframe;
 
@@ -184,6 +275,7 @@ export function DeskWorkspace({
     const phoneScreenData = createPhoneScreenTexture();
     const phoneTex = phoneScreenData.texture;
     const badgeTex = createMonitorBadgeTexture();
+    const stickyTex = createStickyNoteTexture();
     const monitorAmbientTex = mobile ? createMonitorAmbientTexture() : null;
 
     const phoneClockInterval = window.setInterval(phoneScreenData.updateClock, 10000);
@@ -425,6 +517,18 @@ export function DeskWorkspace({
     amberDot.rotation.x = Math.PI / 2;
     amberDot.position.set(SCREEN_W / 2 - 0.36, -SCREEN_H / 2 - bezelPadBottom / 2, bezelDepth / 2 + 0.01);
 
+    // Tactile yellow sticky note stuck on lower-left monitor bezel
+    const stickyNote = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.48, 0.48),
+      new THREE.MeshStandardMaterial({
+        map: stickyTex,
+        roughness: 0.78,
+        metalness: 0.02,
+      })
+    );
+    stickyNote.position.set(-SCREEN_W / 2 + 0.32, -SCREEN_H / 2 - 0.14, bezelDepth / 2 + 0.025);
+    stickyNote.rotation.z = 0.075;
+
     monitorGroup.add(
       topBar,
       bottomBar,
@@ -436,7 +540,8 @@ export function DeskWorkspace({
       rearLed,
       badgePlane,
       powerLed,
-      amberDot
+      amberDot,
+      stickyNote
     );
 
     if (monitorAmbientTex) {
@@ -555,7 +660,15 @@ export function DeskWorkspace({
     lampGroup.add(lampBase, lowerArm, joint, upperArm, shade, bulb);
     lampVisualRef.current = { spot: lampSpot, point: lampFill, bulbMat };
 
-    // 10. Custom PC Tower with Spinning RGB/Emerald Fans
+    // 10. Custom PC Tower with Clickable Spinning RGB Fans
+    let pcRgbIdx = 0;
+    const pcAccentMat = new THREE.MeshStandardMaterial({
+      color: PC_RGB_PALETTE[0],
+      emissive: PC_RGB_PALETTE[0],
+      emissiveIntensity: 2.2,
+      roughness: 0.2,
+    });
+
     const pcGroup = new THREE.Group();
     pcGroup.position.set(4.85, 1.42, -0.95);
     pcGroup.rotation.y = -0.22;
@@ -582,7 +695,7 @@ export function DeskWorkspace({
     pcGroup.add(glassPanel);
 
     // Front glowing light strip
-    const pcFrontLed = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.4, 0.06), emeraldGlowMat);
+    const pcFrontLed = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.4, 0.06), pcAccentMat);
     pcFrontLed.position.set(-0.62, 0, 1.38);
     pcGroup.add(pcFrontLed);
 
@@ -593,7 +706,7 @@ export function DeskWorkspace({
       fan.position.set(-0.72, fy, 0.58);
       fan.rotation.y = -Math.PI / 2;
 
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.032, 10, 24), emeraldGlowMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.032, 10, 24), pcAccentMat);
       fan.add(ring);
 
       for (let b = 0; b < 5; b++) {
@@ -646,6 +759,28 @@ export function DeskWorkspace({
     handle.position.set(0.3, 0.38, 0);
 
     mugGroup.add(coaster, mug, coffee, handle);
+
+    // Rising translucent coffee steam wisps
+    const steamCount = 22;
+    const steamPositions = new Float32Array(steamCount * 3);
+    const steamSeeds = new Float32Array(steamCount);
+    for (let i = 0; i < steamCount; i++) {
+      steamSeeds[i] = Math.random();
+      steamPositions[i * 3] = (Math.random() - 0.5) * 0.22;
+      steamPositions[i * 3 + 1] = 0.78 + steamSeeds[i] * 0.95;
+      steamPositions[i * 3 + 2] = (Math.random() - 0.5) * 0.22;
+    }
+    const steamGeo = new THREE.BufferGeometry();
+    steamGeo.setAttribute('position', new THREE.BufferAttribute(steamPositions, 3));
+    const steamMat = new THREE.PointsMaterial({
+      color: '#e2e8f0',
+      size: 0.11,
+      transparent: true,
+      opacity: 0.2,
+      depthWrite: false,
+    });
+    const steamPoints = new THREE.Points(steamGeo, steamMat);
+    mugGroup.add(steamPoints);
 
     // 12. Flagship Smartphone on Wireless Charging Desk Dock
     const phoneDock = new THREE.Group();
@@ -808,15 +943,24 @@ export function DeskWorkspace({
       isDragging = false;
       screenHolder.style.pointerEvents = 'auto';
 
-      // Click without drag: check if user clicked the 3D desk lamp!
+      // Click without drag: check interactive 3D objects (Desk Lamp, PC Tower RGB, 3D Phone)
       if (!dragMoved && startedRef.current) {
         const rect = renderer.domElement.getBoundingClientRect();
         pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(lampGroup.children, true);
-        if (hits.length > 0) {
+
+        if (raycaster.intersectObjects(lampGroup.children, true).length > 0) {
           onToggleLampRef.current();
+        } else if (raycaster.intersectObjects(pcGroup.children, true).length > 0) {
+          pcRgbIdx = (pcRgbIdx + 1) % PC_RGB_PALETTE.length;
+          const nextHex = PC_RGB_PALETTE[pcRgbIdx];
+          pcAccentMat.color.set(nextHex);
+          pcAccentMat.emissive.set(nextHex);
+          pcGlow.color.set(nextHex);
+          onPcRgbCycleRef.current();
+        } else if (!mobile && raycaster.intersectObjects(phoneGroup.children, true).length > 0) {
+          onSelectPresetRef.current(presetRef.current === 'phone' ? 'desk' : 'phone');
         }
       }
     };
@@ -925,15 +1069,48 @@ export function DeskWorkspace({
         fan.rotation.z += dt * (4.2 + idx * 0.8);
       });
 
-      // Gentle dust drift
+      // Gentle dust drift & curling coffee steam
       dustMotes.rotation.y = elapsed * 0.025;
       dustMotes.position.y = Math.sin(elapsed * 0.35) * 0.08;
 
-      // Smoothly animate lamp intensity
-      const targetSpot = lampOnRef.current ? 16 : 0;
+      const sPos = steamGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < steamCount; i++) {
+        const phase = (steamSeeds[i] + elapsed * 0.22) % 1;
+        sPos.setXYZ(
+          i,
+          Math.sin(elapsed * 1.4 + i * 1.9) * (0.06 + phase * 0.14),
+          0.74 + phase * 1.05,
+          Math.cos(elapsed * 1.1 + i * 1.3) * (0.05 + phase * 0.11)
+        );
+      }
+      sPos.needsUpdate = true;
+
+      // Smoothly transition lighting mood & lamp intensity
+      const moodCfg = MOOD_THEMES[moodRef.current];
+      const moodLerp = dt * 4.2;
+      (scene.background as THREE.Color).lerp(new THREE.Color(moodCfg.bg), moodLerp);
+      if (scene.fog instanceof THREE.FogExp2) {
+        scene.fog.color.lerp(new THREE.Color(moodCfg.bg), moodLerp);
+      }
+      ambient.color.lerp(new THREE.Color(moodCfg.ambientColor), moodLerp);
+      ambient.intensity = THREE.MathUtils.lerp(ambient.intensity, moodCfg.ambientInt, moodLerp);
+      hemi.color.lerp(new THREE.Color(moodCfg.hemiSky), moodLerp);
+      hemi.intensity = THREE.MathUtils.lerp(hemi.intensity, moodCfg.hemiInt, moodLerp);
+      biasLight.color.lerp(new THREE.Color(moodCfg.biasColor), moodLerp);
+      biasLight.intensity = THREE.MathUtils.lerp(biasLight.intensity, moodCfg.biasInt, moodLerp);
+      screenLight.color.lerp(new THREE.Color(moodCfg.screenColor), moodLerp);
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(
+        renderer.toneMappingExposure,
+        moodCfg.exposure,
+        moodLerp
+      );
+
+      const targetSpot = lampOnRef.current ? moodCfg.lampSpotInt : 0;
       const targetPoint = lampOnRef.current ? 3.5 : 0;
       const targetEmissive = lampOnRef.current ? 3.4 : 0.05;
       if (lampVisualRef.current.spot && lampVisualRef.current.point && lampVisualRef.current.bulbMat) {
+        lampVisualRef.current.spot.color.lerp(new THREE.Color(moodCfg.lampColor), moodLerp);
+        lampVisualRef.current.point.color.lerp(new THREE.Color(moodCfg.lampColor), moodLerp);
         lampVisualRef.current.spot.intensity = THREE.MathUtils.lerp(
           lampVisualRef.current.spot.intensity,
           targetSpot,
@@ -1033,6 +1210,7 @@ export function DeskWorkspace({
       posterTex.dispose();
       phoneTex.dispose();
       badgeTex.dispose();
+      stickyTex.dispose();
       monitorAmbientTex?.dispose();
       renderer.dispose();
 

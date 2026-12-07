@@ -19,6 +19,7 @@ export interface ProjectItem {
 
 export interface SkillGroup {
   label: string;
+  level: string;
   items: string[];
 }
 
@@ -26,7 +27,8 @@ export interface TimelineItem {
   period: string;
   title: string;
   org: string;
-  type: 'Education' | 'Milestone' | 'Focus';
+  type: 'Education' | 'Achievement' | 'Leadership' | 'Certification';
+  metric?: string;
   description: string;
   tags: string[];
 }
@@ -35,17 +37,29 @@ export const PROFILE = {
   fullName: 'Muhammad Danial Danny Bin Mazlan',
   shortName: 'Danial Danny',
   handle: 'dani-danial',
-  role: 'Netcentric Computing Student & Full-Stack / Mobile Developer',
-  tagline: 'Building AI-integrated mobile apps, digital forensics tools, and interactive web experiences.',
+  role: 'Netcentric Computing Graduate · Full-Stack & Mobile Developer',
+  tagline:
+    'Building secure full-stack systems, AI-powered mobile apps, digital forensics tools, and interactive 3D web experiences.',
   university: 'UiTM Melaka Kampus Jasin',
   program: 'B.Sc. (Hons.) Netcentric Computing (CDCS251)',
-  location: 'Malaysia',
-  availability: 'Open to Internships & Software Engineering Roles',
+  cgpa: '3.40',
+  honors: "Dean's List Award (Sem 5)",
+  location: 'Kuala Terengganu, Malaysia',
+  availability: 'Open to Software Engineering & Backend Internships / Roles',
+  email: 'danialdanny1413@gmail.com',
+  linkedinUrl: 'https://www.linkedin.com/in/muhammad-danial-danny-mazlan/',
+  linkedinHandle: 'in/muhammad-danial-danny-mazlan',
   avatarUrl: 'https://avatars.githubusercontent.com/u/173137692?v=4',
   githubUrl: 'https://github.com/dani-danial',
+  resumeUrl: '/Muhammad-Danial-Danny-Resume.pdf',
   liveBouquetUrl: 'https://dani-danial.github.io/ascii-bouquet/demo/',
   osVersion: 'DanialOS v2.6',
   biosVersion: 'DANIAL-BIOS v2.6 (CDCS251)',
+  languages: [
+    { name: 'Bahasa Melayu', level: 'Native' },
+    { name: 'English', level: 'Fluent' },
+    { name: 'Arabic', level: 'Introductory' },
+  ],
 };
 
 export const PROJECTS: ProjectItem[] = [
@@ -63,7 +77,7 @@ export const PROJECTS: ProjectItem[] = [
     highlights: [
       'Conversational AI onboarding chatbot that dynamically classifies runners into LOW, MID, or HARD fitness tiers',
       'Live GPS distance, duration, and average pace tracking with synced run history',
-      'Context-aware AI Coach generating tailored running schedules and dietary plans from height/weight stats',
+      'Context-aware AI Coach generating tailored running schedules and dietary plans from physical stats',
       'Integrated Telegram SOS Bot for real-time community safety and emergency alerts',
     ],
     stack: ['Laravel', 'Blade', 'PHP', 'AI Coach', 'GPS Tracking', 'Telegram Bot API'],
@@ -82,7 +96,7 @@ export const PROJECTS: ProjectItem[] = [
     summary:
       'Automated digital forensic suite for systematic Packet Capture (PCAP/PCAPNG) investigations, pairing Deep Packet Inspection with cryptographic chain-of-custody verification and executive reporting.',
     highlights: [
-      'Dual-stage Ingress/Egress SHA-256 & MD5 hashing to mathematically verify evidence integrity',
+      'Dual-stage Ingress/Egress SHA-256 & MD5 hashing to mathematically prove non-destructive analysis',
       'Heuristic detection engine flagging C2 malware beacons, DDoS flood spikes, and suspicious HTTP signatures',
       'Automated interactive HTML dashboards plus static PDF forensic reports with matplotlib charts',
       'Timestamped forensic audit trail logging every stage of investigation',
@@ -121,7 +135,7 @@ export const PROJECTS: ProjectItem[] = [
     language: 'Java / Android',
     year: '2026',
     summary:
-      'Mobile campus safety platform tailored for UiTM Melaka Kampus Jasin, enabling students and staff to report incidents with GPS/map pinning while syncing live safety alerts from a Web Admin Dashboard.',
+      'Mobile campus safety ecosystem tailored for UiTM Melaka Kampus Jasin, connecting students and staff with campus security through GPS/map incident reporting and a live Web Admin Dashboard.',
     highlights: [
       'Firebase Authentication with student/staff email verification and Firestore real-time sync',
       'Categorized incident reporting (Accident, Crime, Fire Hazard, Damaged Facilities, Suspicious Activity)',
@@ -147,7 +161,7 @@ export const PROJECTS: ProjectItem[] = [
       'Real-time 3D math projection rendered as colorful animated ASCII characters with sparkles',
       'Drag to spin/tilt, pinch/scroll to zoom, 4 color palettes, and 1080x1080 PNG card export',
       'Companion 28 KB native C#/.NET Windows Desktop Widget compiled directly with csc.exe',
-      'Live hosted on GitHub Pages and installable on iOS Safari & Android Chrome',
+      'Customizable shareable demo hosted live on GitHub Pages and installable as a PWA',
     ],
     stack: ['JavaScript', 'HTML5 Canvas', 'PWA', 'C# WinForms', '3D Projection'],
     repoUrl: 'https://github.com/dani-danial/ascii-bouquet',
@@ -196,54 +210,75 @@ export const PROJECTS: ProjectItem[] = [
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
-    label: 'Mobile & Cross-Platform',
+    label: 'Backend & Full-Stack',
+    level: 'Intermediate',
+    items: ['Laravel / Blade', 'Node.js', 'React', 'TypeScript', 'Tailwind CSS', 'Three.js', 'C++', 'C# (.NET)'],
+  },
+  {
+    label: 'Mobile & Computer Vision',
+    level: 'Intermediate',
     items: ['Flutter (Dart)', 'Kotlin (Android)', 'Java (Android)', 'Google ML Kit / MediaPipe', 'Firebase Auth & Firestore', 'OSMDroid GPS'],
   },
   {
-    label: 'Web & Full-Stack',
-    items: ['React', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Laravel / Blade', 'Three.js / WebGL', 'PWA'],
+    label: 'Security, Forensics & Networking',
+    level: 'Intermediate',
+    items: ['Python Forensics', 'PyShark (PCAP / DPI)', 'Cisco CCNA', 'SHA-256 Chain of Custody', 'Network Traffic Analysis'],
   },
   {
-    label: 'Security, Forensics & Systems',
-    items: ['Python', 'PyShark (DPI / PCAP)', 'SHA-256 / Chain of Custody', 'Network Traffic Analysis', 'C# (.NET WinForms)', 'Git & Cloudflare Pages'],
+    label: 'Cloud AI & Data Pipelines',
+    level: 'Intermediate',
+    items: ['Google Cloud Vertex AI', 'Gemini API', 'Apache Airflow', 'BigQuery', 'Cloudflare Workers'],
   },
 ];
 
 export const TIMELINE: TimelineItem[] = [
   {
-    period: '2023 — Present',
+    period: 'Sep 2023 — Present',
     title: 'B.Sc. (Hons.) Netcentric Computing (CDCS251)',
     org: 'Universiti Teknologi MARA (UiTM) Melaka, Kampus Jasin',
     type: 'Education',
+    metric: 'CGPA 3.40 · Dean’s List (Sem 5)',
     description:
-      'Specializing in network-centric software architecture, mobile computing, web engineering, digital forensics, and applied AI systems.',
-    tags: ['Netcentric Computing', 'Mobile Dev', 'Cybersecurity', 'Full-Stack'],
+      'Completed Semester 6 with a 3.40 final CGPA and Semester 5 Dean’s List honors. Focused on distributed systems, full-stack web engineering, mobile apps, and digital forensics.',
+    tags: ['CGPA 3.40', "Dean's List", 'Netcentric Computing', 'Distributed Systems'],
   },
   {
-    period: '2026',
-    title: 'Final Year Project — AI Running Tracker & Telegram SOS',
-    org: 'UiTM Melaka Kampus Jasin',
-    type: 'Milestone',
+    period: '2023 — 2026',
+    title: 'Regiment Officer Training Unit (ROTU / PALAPES)',
+    org: 'UiTM Reserve Officer Training Corps',
+    type: 'Leadership',
+    metric: '3-Year Program Completed',
     description:
-      'Architected and built a full-stack AI-assisted running and safety platform integrating conversational fitness leveling, live GPS activity metrics, personalized AI coaching, and emergency Telegram SOS automation.',
-    tags: ['Laravel', 'AI Coach', 'GPS', 'Telegram Bot'],
-  },
-  {
-    period: '2026',
-    title: 'NetTrace — Automated Network Forensics & Threat Analysis',
-    org: 'Digital Forensics Project',
-    type: 'Milestone',
-    description:
-      'Engineered a Python forensic tool analyzing PCAP captures with dual-stage cryptographic hashing, C2/DDoS heuristic detection, and automated HTML/PDF reporting.',
-    tags: ['Python', 'PyShark', 'Forensics', 'Threat Detection'],
+      'Completed a rigorous 3-year military leadership program developing strategic planning, tactical operations, team coordination, and discipline under high-pressure environments.',
+    tags: ['Leadership', 'Strategic Planning', 'Team Coordination', 'Discipline'],
   },
   {
     period: '2025 — 2026',
-    title: 'Mobile & Creative Engineering Portfolio',
-    org: 'Independent & Academic Projects',
-    type: 'Focus',
+    title: 'GCP Boleh Season 7 — Google Cloud Training Program',
+    org: 'Google Cloud Skills Boost',
+    type: 'Certification',
+    metric: 'Vertex AI & Gemini Badges',
     description:
-      'Shipped computer-vision fitness tracking (PoseCount), university emergency reporting (SafeCampus), native Android tooling (VehicleLoanApp), React file sharing, and a 28 KB native Windows widget + PWA (ASCII Bouquet).',
-    tags: ['Flutter', 'Kotlin', 'Java', 'React', 'C#'],
+      'Completed hands-on cloud engineering labs earning Google Cloud Skills Boost badges in Vertex AI, Gemini generative AI workflows, and Multimodal Data Analysis.',
+    tags: ['Vertex AI', 'Gemini', 'Google Cloud', 'Multimodal Data'],
+  },
+  {
+    period: '2025',
+    title: 'Career Talk Program — Event Handler',
+    org: 'UiTM Melaka Kampus Jasin',
+    type: 'Achievement',
+    description:
+      'Coordinated event logistics, schedule execution, and industry guest relations for a large-scale university career talk and professional networking program.',
+    tags: ['Event Operations', 'Guest Relations', 'Networking'],
+  },
+  {
+    period: 'Jul 2021 — May 2023',
+    title: 'Matriculation in Physical Sciences',
+    org: 'Kolej Matrikulasi Selangor (KMS), Banting',
+    type: 'Education',
+    metric: 'CGPA 3.33',
+    description:
+      'Built strong analytical foundations across Computer Science, Mathematics, Physics, and Chemistry.',
+    tags: ['CGPA 3.33', 'Computer Science', 'Mathematics'],
   },
 ];

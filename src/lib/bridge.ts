@@ -1,6 +1,7 @@
 import type { SoundEffect } from './audio';
 
 export type CameraPreset = 'desk' | 'monitor' | 'closeup' | 'phone';
+export type LightingMood = 'night' | 'cyber' | 'dawn';
 
 export type OsToHostPayload =
   | { type: 'os-ready' }

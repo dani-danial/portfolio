@@ -348,3 +348,33 @@ export function createMonitorAmbientTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+export function createStickyNoteTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = createCanvas(256, 256);
+  const grad = ctx.createLinearGradient(0, 0, 256, 256);
+  grad.addColorStop(0, '#fef08a');
+  grad.addColorStop(1, '#facc15');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+
+  ctx.fillStyle = 'rgba(180, 83, 9, 0.14)';
+  ctx.fillRect(0, 0, 256, 34);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '700 26px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Open for', 128, 90);
+  ctx.fillText('Internships!', 128, 126);
+
+  ctx.fillStyle = '#047857';
+  ctx.font = '700 22px monospace';
+  ctx.fillText('CGPA 3.40 ✓', 128, 174);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 15px monospace';
+  ctx.fillText('UiTM · CDCS251', 128, 212);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

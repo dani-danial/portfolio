@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { ExternalLink, FolderGit2, Sparkles, Star } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ExternalLink, FolderGit2, GitFork, Sparkles, Star } from 'lucide-react';
 import { PROJECTS, type ProjectCategory, type ProjectItem } from '../../data/portfolio';
+import { formatRelativeDate, useLiveGitHubStats } from '../../lib/github';
+import { ProjectPreview } from '../components/ProjectPreview';
 
 const CATEGORIES: ProjectCategory[] = [
   'All',
@@ -20,18 +22,40 @@ const ACCENT_RING: Record<string, string> = {
 };
 
 interface ProjectsAppProps {
+  selectedProjectId?: string | null;
   onOpenApp?: (appId: string) => void;
   onSound?: () => void;
 }
 
-export function ProjectsApp({ onOpenApp, onSound }: ProjectsAppProps) {
+export function ProjectsApp({
+  selectedProjectId,
+  onOpenApp,
+  onSound,
+}: ProjectsAppProps) {
   const [category, setCategory] = useState<ProjectCategory>('All');
-  const [selected, setSelected] = useState<ProjectItem>(PROJECTS[0]);
+  const [selected, setSelected] = useState<ProjectItem>(() => {
+    if (selectedProjectId) {
+      return PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0];
+    }
+    return PROJECTS[0];
+  });
+  const gh = useLiveGitHubStats();
+
+  useEffect(() => {
+    if (!selectedProjectId) return;
+    const match = PROJECTS.find((p) => p.id === selectedProjectId);
+    if (match) {
+      setCategory('All');
+      setSelected(match);
+    }
+  }, [selectedProjectId]);
 
   const filtered =
     category === 'All'
       ? PROJECTS
       : PROJECTS.filter((p) => p.category === category);
+
+  const selectedLive = gh.reposByName[selected.repoName.toLowerCase()];
 
   return (
     <div className="flex h-full flex-col bg-[#0a0f17]/95 text-slate-200">
@@ -65,7 +89,8 @@ export function ProjectsApp({ onOpenApp, onSound }: ProjectsAppProps) {
           })}
         </div>
         <span className="font-mono text-[11px] text-slate-400">
-          {filtered.length} / {PROJECTS.length} repos · github.com/dani-danial
+          {filtered.length} / {PROJECTS.length} repos ·{' '}
+          {gh.loaded ? `live synced (${formatRelativeDate(gh.latestPush)})` : 'github.com/dani-danial'}
         </span>
       </div>
 
@@ -76,6 +101,7 @@ export function ProjectsApp({ onOpenApp, onSound }: ProjectsAppProps) {
           <div className="space-y-1.5">
             {filtered.map((project) => {
               const isSelected = selected.id === project.id;
+              const live = gh.reposByName[project.repoName.toLowerCase()];
               return (
                 <button
                   key={project.id}
@@ -106,7 +132,9 @@ export function ProjectsApp({ onOpenApp, onSound }: ProjectsAppProps) {
                   </p>
                   <div className="mt-2 flex items-center justify-between text-[11px]">
                     <span className="font-mono text-slate-300/90">{project.language}</span>
-                    <span className="font-mono text-slate-500">{project.year}</span>
+                    <span className="font-mono text-slate-500">
+                      {live ? formatRelativeDate(live.pushedAt) : project.year}
+                    </span>
                   </div>
                 </button>
               );
@@ -116,17 +144,35 @@ export function ProjectsApp({ onOpenApp, onSound }: ProjectsAppProps) {
 
         {/* Right Detail Inspector */}
         <div className="os-scroll overflow-y-auto p-5 md:col-span-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${
-                ACCENT_RING[selected.accent] ?? ACCENT_RING.emerald
-              }`}
-            >
-              {selected.category}
-            </span>
-            <span className="font-mono text-[11px] text-slate-400">
-              dani-danial/{selected.repoName}
-            </span>
+          {/* Custom Visual Preview Card */}
+          <ProjectPreview project={selected} />
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${
+                  ACCENT_RING[selected.accent] ?? ACCENT_RING.emerald
+                }`}
+              >
+                {selected.category}
+              </span>
+              <span className="font-mono text-[11px] text-slate-400">
+                dani-danial/{selected.repoName}
+              </span>
+            </div>
+
+            {selectedLive && (
+              <div className="flex items-center gap-2.5 font-mono text-[11px] text-slate-400">
+                <span className="inline-flex items-center gap-1">
+                  <Star className="h-3 w-3 text-amber-400" />
+                  {selectedLive.stars}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <GitFork className="h-3 w-3 text-slate-400" />
+                  {selectedLive.forks}
+                </span>
+              </div>
+            )}
           </div>
 
           <h2 className="mt-3 text-xl font-bold tracking-tight text-white">
@@ -134,15 +180,15 @@ export function ProjectsApp({ onOpenApp, onSound }: ProjectsAppProps) {
           </h2>
           <p className="mt-1 text-sm text-emerald-300/90">{selected.tagline}</p>
 
-          <p className="mt-4 text-sm leading-relaxed text-slate-300">
+          <p className="mt-3 text-sm leading-relaxed text-slate-300">
             {selected.summary}
           </p>
 
-          <div className="mt-5">
+          <div className="mt-4">
             <h3 className="font-mono text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
               Key Engineering Highlights
             </h3>
-            <ul className="mt-2.5 space-y-2">
+            <ul className="mt-2 space-y-1.5">
               {selected.highlights.map((item) => (
                 <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-slate-300">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
@@ -152,7 +198,7 @@ export function ProjectsApp({ onOpenApp, onSound }: ProjectsAppProps) {
             </ul>
           </div>
 
-          <div className="mt-5">
+          <div className="mt-4">
             <h3 className="font-mono text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
               Tech Stack
             </h3>
@@ -168,7 +214,7 @@ export function ProjectsApp({ onOpenApp, onSound }: ProjectsAppProps) {
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
+          <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
             <a
               href={selected.repoUrl}
               target="_blank"

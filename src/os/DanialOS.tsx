@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ExternalLink,
   Github,
+  Linkedin,
   Maximize2,
   Minimize2,
   Minus,
   Monitor,
+  Search,
   Tv,
   X,
 } from 'lucide-react';
@@ -20,6 +22,8 @@ import { ContactApp } from './apps/ContactApp';
 import { ExperienceApp } from './apps/ExperienceApp';
 import { ProjectsApp } from './apps/ProjectsApp';
 import { TerminalApp } from './apps/TerminalApp';
+import { WelcomeApp } from './apps/WelcomeApp';
+import { SpotlightModal } from './components/SpotlightModal';
 
 interface WindowState {
   id: AppId;
@@ -38,14 +42,14 @@ function createInitialWindows(): Record<AppId, WindowState> {
   APPS.forEach((app, idx) => {
     map[app.id] = {
       id: app.id,
-      open: app.id === 'projects' || app.id === 'terminal',
+      open: app.id === 'welcome',
       minimized: false,
       maximized: false,
       x: app.defaultPos.x,
       y: app.defaultPos.y,
       w: app.defaultSize.w,
       h: app.defaultSize.h,
-      z: app.id === 'projects' ? 20 : app.id === 'terminal' ? 10 : idx + 1,
+      z: app.id === 'welcome' ? 20 : idx + 1,
     };
   });
   return map;
@@ -65,7 +69,9 @@ function useClock(): string {
 
 export function DanialOS() {
   const [windows, setWindows] = useState<Record<AppId, WindowState>>(createInitialWindows);
-  const [activeId, setActiveId] = useState<AppId>('projects');
+  const [activeId, setActiveId] = useState<AppId>('welcome');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [crtEnabled, setCrtEnabled] = useState(true);
   const [poweredFlash, setPoweredFlash] = useState(false);
   const zCounterRef = useRef(30);
@@ -96,9 +102,10 @@ export function DanialOS() {
   }, []);
 
   const openApp = useCallback(
-    (rawId: string) => {
+    (rawId: string, projectId?: string) => {
       const id = rawId as AppId;
       if (!APPS.some((a) => a.id === id)) return;
+      if (projectId) setSelectedProjectId(projectId);
       zCounterRef.current += 1;
       const nextZ = zCounterRef.current;
       setActiveId(id);
@@ -155,6 +162,19 @@ export function DanialOS() {
     },
     [triggerSound]
   );
+
+  // Global Ctrl+K / Cmd+K Spotlight shortcut
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        triggerSound('click');
+        setSpotlightOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [triggerSound]);
 
   // Sync with parent 3D workspace host
   useEffect(() => {
@@ -252,9 +272,20 @@ export function DanialOS() {
 
   const renderAppContent = (id: AppId) => {
     switch (id) {
+      case 'welcome':
+        return (
+          <WelcomeApp
+            onOpenApp={openApp}
+            onOpenSpotlight={() => {
+              triggerSound('click');
+              setSpotlightOpen(true);
+            }}
+          />
+        );
       case 'projects':
         return (
           <ProjectsApp
+            selectedProjectId={selectedProjectId}
             onOpenApp={openApp}
             onSound={() => triggerSound('click')}
           />
@@ -277,9 +308,12 @@ export function DanialOS() {
     }
   };
 
-  const activeTitle = windows[activeId]?.open && !windows[activeId]?.minimized
-    ? getApp(activeId).shortLabel
-    : 'Desktop';
+  const activeTitle =
+    windows[activeId]?.open && !windows[activeId]?.minimized
+      ? getApp(activeId).shortLabel
+      : 'Desktop';
+
+  const desktopApps = APPS.filter((a) => a.id !== 'welcome');
 
   return (
     <div
@@ -293,7 +327,6 @@ export function DanialOS() {
         <div className="animate-aurora absolute -top-28 -left-24 h-[460px] w-[620px] rounded-full bg-emerald-500/14 blur-[110px]" />
         <div className="animate-aurora absolute right-[-8%] bottom-[-15%] h-[420px] w-[540px] rounded-full bg-amber-500/12 blur-[120px]" />
         <div className="absolute top-1/3 left-1/2 h-[340px] w-[420px] -translate-x-1/2 rounded-full bg-cyan-500/8 blur-[120px]" />
-        {/* Subtle technical grid */}
         <div
           className="absolute inset-0 opacity-[0.06]"
           style={{
@@ -302,13 +335,12 @@ export function DanialOS() {
             backgroundSize: '42px 42px',
           }}
         />
-        {/* Watermark badge bottom-right */}
         <div className="absolute right-6 bottom-20 text-right opacity-25">
           <div className="font-mono text-xs tracking-[0.22em] text-emerald-300">
             {PROFILE.osVersion.toUpperCase()}
           </div>
           <div className="font-mono text-[10px] text-slate-400">
-            {PROFILE.fullName} · CDCS251
+            {PROFILE.fullName} · CGPA {PROFILE.cgpa}
           </div>
         </div>
       </div>
@@ -316,15 +348,19 @@ export function DanialOS() {
       {/* Top System Menu Bar */}
       <header className="relative z-50 flex h-9 items-center justify-between border-b border-white/10 bg-slate-950/75 px-3.5 text-xs backdrop-blur-md">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 font-mono font-semibold text-emerald-300">
+          <button
+            type="button"
+            onClick={() => openApp('welcome')}
+            className="flex items-center gap-1.5 font-mono font-semibold text-emerald-300 transition hover:text-emerald-200"
+          >
             <Monitor className="h-3.5 w-3.5" />
             <span>DANIAL.OS</span>
-          </div>
+          </button>
           <span className="text-slate-600">/</span>
           <span className="font-medium text-slate-200">{activeTitle}</span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {!isEmbedded && (
             <a
               href="/"
@@ -333,6 +369,21 @@ export function DanialOS() {
               ← 3D Desk View
             </a>
           )}
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerSound('click');
+              setSpotlightOpen(true);
+            }}
+            title="Spotlight Search (Ctrl+K)"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-slate-300 transition hover:border-emerald-400/40 hover:text-white"
+          >
+            <Search className="h-3 w-3 text-emerald-400" />
+            <span>Search</span>
+            <kbd className="rounded bg-white/10 px-1 text-[9px] text-slate-400">⌘K</kbd>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -351,22 +402,35 @@ export function DanialOS() {
             <Tv className="h-3 w-3" />
             CRT
           </button>
+
+          <a
+            href={PROFILE.linkedinUrl}
+            target="_blank"
+            rel="noreferrer"
+            title="LinkedIn"
+            className="inline-flex items-center rounded p-1 text-slate-300 transition hover:bg-white/10 hover:text-sky-300"
+          >
+            <Linkedin className="h-3.5 w-3.5" />
+          </a>
+
           <a
             href={PROFILE.githubUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[11px] text-slate-300 transition hover:bg-white/10"
+            title="GitHub"
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[11px] text-slate-300 transition hover:bg-white/10"
           >
             <Github className="h-3 w-3" />
             dani-danial
           </a>
+
           <span className="font-mono text-[11px] text-slate-300">{clock}</span>
         </div>
       </header>
 
       {/* Left Desktop Shortcuts Column */}
-      <aside className="relative z-10 flex w-28 flex-col gap-2 p-3.5">
-        {APPS.map((app) => {
+      <aside className="relative z-10 flex w-28 flex-col gap-1.5 p-3">
+        {desktopApps.map((app) => {
           const Icon = app.icon;
           const isOpen = windows[app.id].open && !windows[app.id].minimized;
           return (
@@ -374,7 +438,7 @@ export function DanialOS() {
               key={app.id}
               type="button"
               onClick={() => openApp(app.id)}
-              className="group flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition hover:bg-white/[0.08] focus:bg-white/[0.1] focus:outline-none"
+              className="group flex flex-col items-center gap-1.5 rounded-xl p-1.5 text-center transition hover:bg-white/[0.08] focus:bg-white/[0.1] focus:outline-none"
             >
               <div
                 className={`relative flex h-11 w-11 items-center justify-center rounded-xl border bg-slate-900/80 shadow-md transition group-hover:scale-105 ${
@@ -395,12 +459,11 @@ export function DanialOS() {
           );
         })}
 
-        {/* Direct External GitHub Desktop Shortcut */}
         <a
           href={PROFILE.githubUrl}
           target="_blank"
           rel="noreferrer"
-          className="group flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition hover:bg-white/[0.08]"
+          className="group flex flex-col items-center gap-1.5 rounded-xl p-1.5 text-center transition hover:bg-white/[0.08]"
         >
           <div className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-900/80 shadow-md transition group-hover:scale-105 group-hover:border-white/25">
             <Github className="h-5 w-5 text-slate-200" />
@@ -441,7 +504,7 @@ export function DanialOS() {
             key={app.id}
             style={style}
             onPointerDown={() => bringToFront(app.id)}
-            className={`absolute flex flex-col overflow-hidden rounded-xl border bg-[#0a0f17]/95 shadow-2xl backdrop-blur-xl transition-shadow ${
+            className={`animate-win-pop absolute flex flex-col overflow-hidden rounded-xl border bg-[#0a0f17]/95 shadow-2xl backdrop-blur-xl transition-shadow ${
               isActive
                 ? 'border-emerald-400/40 shadow-[0_22px_65px_rgba(0,0,0,0.72),0_0_24px_rgba(16,185,129,0.12)]'
                 : 'border-white/12 shadow-[0_14px_40px_rgba(0,0,0,0.55)]'
@@ -457,7 +520,7 @@ export function DanialOS() {
                   : 'border-white/8 bg-slate-950/90'
               }`}
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
                 <Icon className={`h-3.5 w-3.5 shrink-0 ${app.accentClass}`} />
                 <span className="truncate font-mono text-xs font-medium text-slate-200">
                   {app.title}
@@ -558,6 +621,13 @@ export function DanialOS() {
           );
         })}
       </nav>
+
+      {/* Spotlight Command Palette */}
+      <SpotlightModal
+        open={spotlightOpen}
+        onClose={() => setSpotlightOpen(false)}
+        onOpenApp={openApp}
+      />
 
       {/* Optional CRT Scanlines & Phosphor Vignette Overlay */}
       {crtEnabled && (

@@ -22,7 +22,10 @@ const KNOWN_COMMANDS = [
   'projects',
   'skills',
   'contact',
+  'resume',
+  'linkedin',
   'github',
+  'open welcome',
   'open projects',
   'open about',
   'open experience',
@@ -88,9 +91,11 @@ export function TerminalApp({ onOpenApp, onKeySound }: TerminalAppProps) {
         { kind: 'out', text: '  skills           Print technical stack grouped by domain' },
         { kind: 'out', text: '  ls               List virtual home directory files' },
         { kind: 'out', text: '  cat about.txt    Read developer bio' },
-        { kind: 'out', text: '  open <app>       Launch window (projects|about|experience|contact|bouquet)' },
+        { kind: 'out', text: '  open <app>       Launch window (welcome|projects|about|experience|contact|bouquet)' },
+        { kind: 'out', text: '  resume           Download updated PDF resume (CGPA 3.40)' },
+        { kind: 'out', text: '  linkedin         Open LinkedIn profile in new tab' },
         { kind: 'out', text: '  github           Open https://github.com/dani-danial in new tab' },
-        { kind: 'out', text: '  contact          Print contact & availability details' },
+        { kind: 'out', text: '  contact          Print email, LinkedIn & GitHub details' },
         { kind: 'out', text: '  uname -a / date  System kernel & current time' },
         { kind: 'out', text: '  clear            Clear terminal screen' }
       );
@@ -98,6 +103,7 @@ export function TerminalApp({ onOpenApp, onKeySound }: TerminalAppProps) {
       out.push(
         { kind: 'accent', text: `${PROFILE.fullName} (@${PROFILE.handle})` },
         { kind: 'out', text: `${PROFILE.program} — ${PROFILE.university}` },
+        { kind: 'out', text: `CGPA: ${PROFILE.cgpa} · ${PROFILE.honors} · ROTU / PALAPES` },
         { kind: 'out', text: `Status: ${PROFILE.availability}` }
       );
     } else if (cmd === 'neofetch') {
@@ -108,12 +114,12 @@ export function TerminalApp({ onOpenApp, onKeySound }: TerminalAppProps) {
         { kind: 'accent', text: '  | |_| | (_| | | | | | (_| | | |_| |___) |' },
         { kind: 'accent', text: '  |____/ \\__,_|_| |_|_|\\__,_|_|\\___/|____/ ' },
         { kind: 'out', text: '' },
-        { kind: 'out', text: `  User:      ${PROFILE.shortName} (github.com/${PROFILE.handle})` },
-        { kind: 'out', text: `  OS:        ${PROFILE.osVersion} (WebGL + CSS3D Hybrid)` },
+        { kind: 'out', text: `  User:      ${PROFILE.shortName} (${PROFILE.email})` },
+        { kind: 'out', text: `  OS:        ${PROFILE.osVersion} (WebGL + Homography 3D)` },
         { kind: 'out', text: `  Campus:    ${PROFILE.university}` },
-        { kind: 'out', text: `  Program:   ${PROFILE.program}` },
+        { kind: 'out', text: `  CGPA:      ${PROFILE.cgpa} (${PROFILE.honors})` },
         { kind: 'out', text: `  Repos:     ${PROJECTS.length} public repositories` },
-        { kind: 'out', text: '  Stack:     Flutter, Kotlin, Java, React, Laravel, Python, Three.js' }
+        { kind: 'out', text: '  Stack:     Laravel, Node.js, React, Flutter, Kotlin, Python, GCP' }
       );
     } else if (cmd === 'ls') {
       out.push({
@@ -146,15 +152,26 @@ export function TerminalApp({ onOpenApp, onKeySound }: TerminalAppProps) {
     } else if (cmd === 'contact') {
       out.push(
         { kind: 'accent', text: 'Contact & Links:' },
-        { kind: 'out', text: `  GitHub:  ${PROFILE.githubUrl}` },
-        { kind: 'out', text: `  Status:  ${PROFILE.availability}` },
-        { kind: 'out', text: '  Tip: run "open contact" for the interactive contact card.' }
+        { kind: 'out', text: `  Email:    ${PROFILE.email}` },
+        { kind: 'out', text: `  LinkedIn: ${PROFILE.linkedinUrl}` },
+        { kind: 'out', text: `  GitHub:   ${PROFILE.githubUrl}` },
+        { kind: 'out', text: `  Status:   ${PROFILE.availability}` },
+        { kind: 'out', text: '  Tip: run "open contact" or "resume" to download PDF.' }
       );
+    } else if (cmd === 'resume') {
+      const a = document.createElement('a');
+      a.href = PROFILE.resumeUrl;
+      a.download = 'Muhammad-Danial-Danny-Resume.pdf';
+      a.click();
+      out.push({ kind: 'accent', text: 'Downloading Muhammad-Danial-Danny-Resume.pdf (CGPA 3.40)...' });
+    } else if (cmd === 'linkedin') {
+      window.open(PROFILE.linkedinUrl, '_blank', 'noopener,noreferrer');
+      out.push({ kind: 'accent', text: `Opening ${PROFILE.linkedinUrl} ...` });
     } else if (cmd === 'github') {
       window.open(PROFILE.githubUrl, '_blank', 'noopener,noreferrer');
       out.push({ kind: 'accent', text: `Opening ${PROFILE.githubUrl} ...` });
     } else if (cmd === 'open') {
-      const valid = ['projects', 'about', 'experience', 'contact', 'bouquet', 'terminal'];
+      const valid = ['welcome', 'projects', 'about', 'experience', 'contact', 'bouquet', 'terminal'];
       if (valid.includes(arg)) {
         onOpenApp(arg);
         out.push({ kind: 'accent', text: `Launched "${arg}" window.` });

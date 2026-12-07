@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   BatteryCharging,
+  Download,
   ExternalLink,
   Github,
+  Linkedin,
   Monitor,
   Signal,
   Wifi,
@@ -81,6 +83,8 @@ export function PhoneOS({ embedded = false, onExitFullscreen }: PhoneOSProps) {
 
   const renderApp = (id: AppId) => {
     switch (id) {
+      case 'welcome':
+        return <AboutApp onOpenApp={(a) => handleOpenApp(a as AppId)} />;
       case 'projects':
         return (
           <ProjectsApp
@@ -106,6 +110,7 @@ export function PhoneOS({ embedded = false, onExitFullscreen }: PhoneOSProps) {
     }
   };
 
+  const mobileApps = APPS.filter((a) => a.id !== 'welcome');
   const dockApps: AppId[] = ['projects', 'about', 'terminal', 'contact'];
 
   return (
@@ -187,11 +192,11 @@ export function PhoneOS({ embedded = false, onExitFullscreen }: PhoneOSProps) {
                     {PROFILE.shortName}
                   </span>
                   <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[9px] text-emerald-300">
-                    CDCS251
+                    CGPA {PROFILE.cgpa}
                   </span>
                 </div>
                 <p className="truncate text-[11px] text-slate-300">
-                  UiTM Melaka · Netcentric Computing
+                  UiTM Melaka · {PROFILE.honors}
                 </p>
                 <p className="mt-0.5 font-mono text-[10px] text-slate-400">
                   {PROJECTS.length} public repos · tap for profile
@@ -201,7 +206,7 @@ export function PhoneOS({ embedded = false, onExitFullscreen }: PhoneOSProps) {
 
             {/* App Grid */}
             <div className="mt-5 grid grid-cols-3 gap-3">
-              {APPS.map((app) => {
+              {mobileApps.map((app) => {
                 const Icon = app.icon;
                 return (
                   <button
@@ -221,18 +226,39 @@ export function PhoneOS({ embedded = false, onExitFullscreen }: PhoneOSProps) {
               })}
             </div>
 
-            {/* External GitHub Quick Pill */}
+            {/* Resume PDF & Social Quick Pills */}
             <div className="mt-4 flex flex-col gap-2">
               <a
-                href={PROFILE.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-2 font-mono text-[11px] text-slate-200 transition hover:border-emerald-400/35 hover:bg-emerald-500/10"
+                href={PROFILE.resumeUrl}
+                download="Muhammad-Danial-Danny-Resume.pdf"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 py-2 font-mono text-[11px] font-semibold text-slate-950 transition hover:bg-emerald-300"
               >
-                <Github className="h-3.5 w-3.5 text-emerald-400" />
-                github.com/dani-danial
-                <ExternalLink className="h-3 w-3 text-slate-400" />
+                <Download className="h-3.5 w-3.5" />
+                Download Resume PDF (CGPA {PROFILE.cgpa})
               </a>
+
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] py-2 font-mono text-[11px] text-slate-200 transition hover:border-sky-400/40"
+                >
+                  <Linkedin className="h-3.5 w-3.5 text-sky-400" />
+                  LinkedIn
+                  <ExternalLink className="h-2.5 w-2.5 text-slate-400" />
+                </a>
+                <a
+                  href={PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] py-2 font-mono text-[11px] text-slate-200 transition hover:border-emerald-400/40"
+                >
+                  <Github className="h-3.5 w-3.5 text-emerald-400" />
+                  GitHub
+                  <ExternalLink className="h-2.5 w-2.5 text-slate-400" />
+                </a>
+              </div>
 
               {onExitFullscreen && (
                 <button

@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Briefcase,
   FolderGit2,
+  Home,
   Mail,
   Sparkles,
   Terminal,
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react';
 
 export type AppId =
+  | 'welcome'
   | 'projects'
   | 'about'
   | 'experience'
@@ -29,13 +31,23 @@ export interface AppDefinition {
 
 export const APPS: AppDefinition[] = [
   {
+    id: 'welcome',
+    title: 'Overview — Danial Danny',
+    shortLabel: 'Home',
+    icon: Home,
+    accentClass: 'text-emerald-400',
+    defaultPos: { x: 175, y: 58 },
+    defaultSize: { w: 920, h: 615 },
+    minSize: { w: 560, h: 420 },
+  },
+  {
     id: 'projects',
     title: 'Projects Explorer — dani-danial',
     shortLabel: 'Projects',
     icon: FolderGit2,
     accentClass: 'text-emerald-400',
-    defaultPos: { x: 165, y: 54 },
-    defaultSize: { w: 860, h: 555 },
+    defaultPos: { x: 155, y: 52 },
+    defaultSize: { w: 920, h: 610 },
     minSize: { w: 540, h: 380 },
   },
   {
@@ -44,18 +56,18 @@ export const APPS: AppDefinition[] = [
     shortLabel: 'About',
     icon: User,
     accentClass: 'text-cyan-400',
-    defaultPos: { x: 225, y: 74 },
-    defaultSize: { w: 680, h: 535 },
+    defaultPos: { x: 225, y: 64 },
+    defaultSize: { w: 720, h: 590 },
     minSize: { w: 460, h: 360 },
   },
   {
     id: 'experience',
-    title: 'Experience & Education',
+    title: 'Resume & Credentials (CGPA 3.40)',
     shortLabel: 'Resume',
     icon: Briefcase,
     accentClass: 'text-amber-400',
-    defaultPos: { x: 265, y: 88 },
-    defaultSize: { w: 680, h: 520 },
+    defaultPos: { x: 245, y: 70 },
+    defaultSize: { w: 740, h: 585 },
     minSize: { w: 460, h: 360 },
   },
   {
@@ -64,8 +76,8 @@ export const APPS: AppDefinition[] = [
     shortLabel: 'Terminal',
     icon: Terminal,
     accentClass: 'text-emerald-300',
-    defaultPos: { x: 520, y: 235 },
-    defaultSize: { w: 630, h: 395 },
+    defaultPos: { x: 310, y: 120 },
+    defaultSize: { w: 690, h: 450 },
     minSize: { w: 420, h: 260 },
   },
   {
@@ -74,18 +86,18 @@ export const APPS: AppDefinition[] = [
     shortLabel: 'Contact',
     icon: Mail,
     accentClass: 'text-sky-400',
-    defaultPos: { x: 325, y: 110 },
-    defaultSize: { w: 560, h: 495 },
+    defaultPos: { x: 290, y: 84 },
+    defaultSize: { w: 640, h: 565 },
     minSize: { w: 420, h: 380 },
   },
   {
     id: 'bouquet',
-    title: 'ASCII Bouquet — Live App',
+    title: 'ASCII Bouquet — Live Demo',
     shortLabel: 'Bouquet',
     icon: Sparkles,
     accentClass: 'text-fuchsia-400',
-    defaultPos: { x: 350, y: 66 },
-    defaultSize: { w: 540, h: 565 },
+    defaultPos: { x: 340, y: 60 },
+    defaultSize: { w: 560, h: 585 },
     minSize: { w: 380, h: 420 },
   },
 ];
