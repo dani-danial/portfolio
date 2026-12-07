@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  html,
+  body,
+  #root,
+  #os-root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #070a0f;
+    color: #e2e8f0;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* CRT scanline & phosphor vignette effect */
+.crt-scanlines {
+  background:
+    linear-gradient(
+      rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.22) 50%
+    ),
+    radial-gradient(
+      ellipse at center,
+      rgba(16, 185, 129, 0.03) 0%,
+      rgba(0, 0, 0, 0.36) 100%
+    );
+  background-size: 100% 3px, 100% 100%;
+}
+
+/* Custom thin dark scrollbar inside OS windows */
+.os-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.os-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.os-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+.os-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(52, 211, 153, 0.45);
+}
+
+/* Subtle CRT power-on flash animation */
+@keyframes crtPowerOn {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.02) scaleX(0.4);
+    filter: brightness(4);
+  }
+  45% {
+    opacity: 1;
+    transform: scaleY(0.04) scaleX(1);
+    filter: brightness(2.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1) scaleX(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-crt-on {
+  animation: crtPowerOn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Slow ambient aurora drift for DanialOS wallpaper */
+@keyframes auroraShift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.06);
+  }
+}
+
+.animate-aurora {
+  animation: auroraShift 18s ease-in-out infinite;
+}
+
+/* Blinking BIOS cursor */
+@keyframes blinkCursor {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-cursor {
+  animation: blinkCursor 1s steps(1, end) infinite;
+}
