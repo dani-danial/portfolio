@@ -43,7 +43,7 @@ export const PROFILE = {
   availability: 'Open to Internships & Software Engineering Roles',
   avatarUrl: 'https://avatars.githubusercontent.com/u/173137692?v=4',
   githubUrl: 'https://github.com/dani-danial',
-  liveBouquetUrl: 'https://dani-danial.github.io/ascii-bouquet/',
+  liveBouquetUrl: 'https://dani-danial.github.io/ascii-bouquet/demo/',
   osVersion: 'DanialOS v2.6',
   biosVersion: 'DANIAL-BIOS v2.6 (CDCS251)',
 };
@@ -151,7 +151,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     stack: ['JavaScript', 'HTML5 Canvas', 'PWA', 'C# WinForms', '3D Projection'],
     repoUrl: 'https://github.com/dani-danial/ascii-bouquet',
-    liveUrl: 'https://dani-danial.github.io/ascii-bouquet/',
+    liveUrl: 'https://dani-danial.github.io/ascii-bouquet/demo/',
     accent: 'fuchsia',
   },
   {

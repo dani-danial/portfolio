@@ -8,7 +8,7 @@ export function BouquetApp() {
         <div className="flex items-center gap-2">
           <Sparkles className="h-3.5 w-3.5 text-fuchsia-400" />
           <span className="font-mono text-slate-300">
-            Live Embed · dani-danial.github.io/ascii-bouquet
+            Live Embed · dani-danial.github.io/ascii-bouquet/demo
           </span>
         </div>
         <a
