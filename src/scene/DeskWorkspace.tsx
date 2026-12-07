@@ -875,6 +875,82 @@ export function DeskWorkspace({
     }
     scene.add(plantGroup);
 
+    // 13b. Mini Framed Desk Photo under the Monitor
+    const deskPhotoTex = new THREE.TextureLoader().load('/desk-photo.jpg');
+    deskPhotoTex.colorSpace = THREE.SRGBColorSpace;
+    deskPhotoTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    const photoFrameGroup = new THREE.Group();
+    photoFrameGroup.position.set(1.62, 0.37, -0.28);
+    photoFrameGroup.rotation.order = 'YXZ';
+    photoFrameGroup.rotation.y = -0.18;
+    photoFrameGroup.rotation.x = -0.22;
+
+    const frameWoodMat = new THREE.MeshStandardMaterial({
+      color: '#3f2a1d',
+      roughness: 0.52,
+      metalness: 0.08,
+    });
+    const frameW = 0.7;
+    const frameH = 0.7;
+    const frameThick = 0.055;
+    const rail = 0.055;
+
+    const pfBack = new THREE.Mesh(
+      new THREE.BoxGeometry(frameW - 0.02, frameH - 0.02, 0.025),
+      darkMetalMat
+    );
+    pfBack.position.z = -0.015;
+    pfBack.castShadow = true;
+
+    const pfTop = new THREE.Mesh(new THREE.BoxGeometry(frameW, rail, frameThick), frameWoodMat);
+    pfTop.position.set(0, frameH / 2 - rail / 2, 0.01);
+    pfTop.castShadow = true;
+
+    const pfBot = new THREE.Mesh(new THREE.BoxGeometry(frameW, rail, frameThick), frameWoodMat);
+    pfBot.position.set(0, -frameH / 2 + rail / 2, 0.01);
+    pfBot.castShadow = true;
+
+    const pfLeft = new THREE.Mesh(
+      new THREE.BoxGeometry(rail, frameH - rail * 2, frameThick),
+      frameWoodMat
+    );
+    pfLeft.position.set(-frameW / 2 + rail / 2, 0, 0.01);
+    pfLeft.castShadow = true;
+
+    const pfRight = new THREE.Mesh(
+      new THREE.BoxGeometry(rail, frameH - rail * 2, frameThick),
+      frameWoodMat
+    );
+    pfRight.position.set(frameW / 2 - rail / 2, 0, 0.01);
+    pfRight.castShadow = true;
+
+    const pfMatBoard = new THREE.Mesh(
+      new THREE.PlaneGeometry(frameW - rail * 2, frameH - rail * 2),
+      new THREE.MeshStandardMaterial({ color: '#f3efe8', roughness: 0.85 })
+    );
+    pfMatBoard.position.z = 0.008;
+
+    const pfPhoto = new THREE.Mesh(
+      new THREE.PlaneGeometry(frameW - rail * 2 - 0.06, frameH - rail * 2 - 0.06),
+      new THREE.MeshStandardMaterial({
+        map: deskPhotoTex,
+        emissiveMap: deskPhotoTex,
+        emissive: new THREE.Color('#ffffff'),
+        emissiveIntensity: 0.28,
+        roughness: 0.35,
+      })
+    );
+    pfPhoto.position.z = 0.012;
+
+    const pfStand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.025), frameWoodMat);
+    pfStand.position.set(0, -0.08, -0.15);
+    pfStand.rotation.x = 0.48;
+    pfStand.castShadow = true;
+
+    photoFrameGroup.add(pfBack, pfTop, pfBot, pfLeft, pfRight, pfMatBoard, pfPhoto, pfStand);
+    scene.add(photoFrameGroup);
+
     // 14. Floating Ambient Dust Motes
     const moteCount = 90;
     const motePositions = new Float32Array(moteCount * 3);
@@ -1211,6 +1287,7 @@ export function DeskWorkspace({
       phoneTex.dispose();
       badgeTex.dispose();
       stickyTex.dispose();
+      deskPhotoTex.dispose();
       monitorAmbientTex?.dispose();
       renderer.dispose();
 
