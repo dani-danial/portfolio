@@ -200,7 +200,7 @@ export function createPosterTexture(): THREE.CanvasTexture {
 
   ctx.fillStyle = '#34d399';
   ctx.font = '600 22px monospace';
-  ctx.fillText('CDCS251 // WORKSTATION', 256, 468);
+  ctx.fillText('DEV // WORKSTATION', 256, 468);
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '400 18px monospace';
@@ -328,7 +328,7 @@ export function createMonitorAmbientTexture(): THREE.CanvasTexture {
   ctx.fillText('DANIAL DANNY', 132, 102);
   ctx.fillStyle = '#34d399';
   ctx.font = '500 13px monospace';
-  ctx.fillText('NETCENTRIC COMPUTING · CDCS251', 132, 128);
+  ctx.fillText('NETCENTRIC COMPUTING', 132, 128);
 
   // Faux code/repo bars
   for (let i = 0; i < 5; i++) {
@@ -372,7 +372,7 @@ export function createStickyNoteTexture(): THREE.CanvasTexture {
 
   ctx.fillStyle = '#475569';
   ctx.font = '600 15px monospace';
-  ctx.fillText('UiTM · CDCS251', 128, 212);
+  ctx.fillText('UiTM Melaka', 128, 212);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

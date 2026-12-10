@@ -59,7 +59,7 @@ export const PROFILE = {
   tagline:
     'Building secure full-stack systems, AI-powered mobile apps, digital forensics tools, and interactive 3D web experiences.',
   university: 'UiTM Melaka Kampus Jasin',
-  program: 'B.Sc. (Hons.) Netcentric Computing (CDCS251)',
+  program: 'B.Sc. (Hons.) Netcentric Computing',
   cgpa: '3.40',
   honors: "Dean's List Award (Sem 5 & 6)",
   location: 'Kuala Terengganu, Malaysia',
@@ -72,7 +72,7 @@ export const PROFILE = {
   resumeUrl: '/resume.pdf',
   liveBouquetUrl: 'https://dani-danial.github.io/ascii-bouquet/demo/',
   osVersion: 'DanialOS v2.6',
-  biosVersion: 'DANIAL-BIOS v2.6 (CDCS251)',
+  biosVersion: 'DANIAL-BIOS v2.6',
   languages: [
     { name: 'Bahasa Melayu', level: 'Native' },
     { name: 'English', level: 'Fluent' },
@@ -91,7 +91,7 @@ export const PROJECTS: ProjectItem[] = [
     year: '2026',
     featured: true,
     summary:
-      'Final Year Project for Netcentric Computing (CDCS251) at UiTM Melaka Kampus Jasin. Combines Strava-style live GPS run tracking with an interactive AI Coach and real-time emergency response via a Telegram SOS Bot.',
+      'Final Year Project for Netcentric Computing at UiTM Melaka Kampus Jasin. Combines Strava-style live GPS run tracking with an interactive AI Coach and real-time emergency response via a Telegram SOS Bot.',
     highlights: [
       'Conversational AI onboarding chatbot that dynamically classifies runners into LOW, MID, or HARD fitness tiers',
       'Live GPS distance, duration, and average pace tracking with synced run history',
@@ -301,7 +301,7 @@ export const WORK_EXPERIENCE: WorkExperienceItem[] = [
 export const TIMELINE: TimelineItem[] = [
   {
     period: 'Sep 2023 — Present',
-    title: 'B.Sc. (Hons.) Netcentric Computing (CDCS251)',
+    title: 'B.Sc. (Hons.) Netcentric Computing',
     org: 'Universiti Teknologi MARA (UiTM) Melaka, Kampus Jasin',
     type: 'Education',
     metric: 'CGPA 3.40 · Dean’s List (Sem 5 & 6)',

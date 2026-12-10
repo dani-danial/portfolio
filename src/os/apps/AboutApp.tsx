@@ -64,7 +64,7 @@ export function AboutApp({ onOpenApp }: AboutAppProps) {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-300">
           I&apos;m <strong className="text-white">{PROFILE.shortName}</strong>, a{' '}
-          <span className="text-emerald-300">B.Sc. (Hons.) Netcentric Computing (CDCS251)</span>{' '}
+          <span className="text-emerald-300">B.Sc. (Hons.) Netcentric Computing</span>{' '}
           student at {PROFILE.university} with a <strong className="text-white">3.40 final CGPA</strong>{' '}
           and <strong className="text-amber-200">Semester 5 &amp; 6 Dean&apos;s List</strong> honors. I enjoy
           &ldquo;under the hood&rdquo; engineering — optimizing server-side logic, designing APIs,

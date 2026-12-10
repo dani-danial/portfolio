@@ -38,7 +38,7 @@ const KNOWN_COMMANDS = [
 ];
 
 const INITIAL_LINES: TerminalLine[] = [
-  { id: 1, kind: 'accent', text: 'DanialOS Shell v2.6.0 — Netcentric Workstation (CDCS251)' },
+  { id: 1, kind: 'accent', text: 'DanialOS Shell v2.6.0 — Netcentric Workstation' },
   { id: 2, kind: 'out', text: 'Type "help" to list commands, or try "neofetch", "projects", "open bouquet".' },
 ];
 
@@ -198,7 +198,7 @@ export function TerminalApp({ onOpenApp, onKeySound }: TerminalAppProps) {
     } else if (cmd === 'uname') {
       out.push({
         kind: 'out',
-        text: 'DanialOS 2.6.0-cdcs251 ThreeJS-CSS3D x86_64 Netcentric/CloudflarePages',
+        text: 'DanialOS 2.6.0 ThreeJS-CSS3D x86_64 Netcentric/CloudflarePages',
       });
     } else if (cmd === 'date') {
       out.push({ kind: 'out', text: formatMalaysiaFull(new Date()) });
